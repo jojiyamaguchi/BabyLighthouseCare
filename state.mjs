@@ -1,8 +1,8 @@
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=55';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=56';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=55';
+import {ITEMS,RARITIES} from './treasures.mjs?v=56';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
@@ -13,11 +13,13 @@ export const CHIBI_UNLOCK_CARES=3,ONBOARDING_RATE=3,QUIET_RATE=.35,VISIT_RATE=2.
 export function chibiUnlocked(s){return (s.careCount||0)>=CHIBI_UNLOCK_CARES;}
 export const CHIBI_IDLE_MS=15000;
 // The call button is an invitation to play after a continuous quiet moment.
-// Start a fresh wait whenever the baby has a request or care is in progress.
+// Start a fresh wait whenever the baby has a visible care request or care is in progress.
+// Petting is always optional affection, with no consistent on-screen request cue.
+// A hidden pet score must not silently prevent the invitation.
 export function chibiCallGate(s,idleSince,now=Date.now(),busy=false){
  const status=chibiStatus(s,now);
  const eligible=chibiUnlocked(s)&&status.phase==='away'&&!busy&&
-  NEED_KEYS.every(k=>needStage(s.needs[k])===0)&&!s.toilet?.dirty&&!toiletReady(s)&&!bathDue(s,now);
+  NEED_KEYS.filter(k=>k!=='pet').every(k=>needStage(s.needs[k])===0)&&!s.toilet?.dirty&&!toiletReady(s)&&!bathDue(s,now);
  const since=eligible?(idleSince??now):null;
  return{idleSince:since,revealed:since!==null&&now-since>=CHIBI_IDLE_MS&&status.cooldown===0};
 }
