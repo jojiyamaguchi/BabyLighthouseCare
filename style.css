@@ -1,0 +1,270 @@
+:root{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;color:#684c38;background:#f8ecd8;font-weight:500;--ink:#684c38;--paper:#fffaf0;--line:#dac5a3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#fffaf0 2%,#faefdb 65%,#ebd7bb 100%);min-height:100svh}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #9e7954;outline-offset:3px}button:disabled{opacity:.46;cursor:default}.book{max-width:960px;margin:auto;padding:14px 18px max(18px,env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}.brand span{font-size:13px;letter-spacing:.1em;color:#967654}.brand h1{font-size:clamp(1.45rem,4.8vw,2.05rem);margin:1px 0;font-weight:680;letter-spacing:.06em}.small{border:1px solid #cdb89b;border-radius:9px;background:#fff8e8;padding:9px 12px;font-size:.88rem;min-height:40px;white-space:nowrap;box-shadow:0 2px 0 #d9c4a6}.small:active,.actions button:active{transform:translateY(2px);box-shadow:none}.ribbon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0 11px;padding:10px 15px;background:#f4e5c9;border:1px solid #dfc9a5;border-radius:12px;min-height:54px}.ribbon #day{font-size:.86rem}.ribbon #clock{font:700 1.25rem Georgia,serif;font-variant-numeric:tabular-nums;color:#6a5640}.nature{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}.nature small{font-size:.72rem;color:#947354}.nature b{font-size:clamp(.85rem,3.7vw,1rem)}.sceneFrame{border:7px solid #b5936e;border-radius:18px;box-shadow:0 4px 0 #8d6c50,0 12px 26px #9c795a29;overflow:hidden;background:#e9d8bd}.scene{position:relative;overflow:hidden;isolation:isolate;background:#f7ecd7}.scene svg#world{display:block;width:100%;height:auto;max-height:56svh;aspect-ratio:900/650}.sceneMessage{position:absolute;left:3%;right:3%;bottom:3%;background:#fffaf0ed;box-shadow:0 3px 10px #72523a2a;border:1px solid #d6bf9d;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:3px;min-height:56px;line-height:1.5;font-size:clamp(.84rem,2.5vw,1rem);pointer-events:none}.speaker{font-size:.75rem;color:#9a7450;font-weight:800;letter-spacing:.08em}.handTip{position:absolute;top:3%;left:50%;transform:translateX(-50%);font-size:clamp(.62rem,2.5vw,.84rem);padding:6px 10px;background:#fff9e5dc;border:1px solid #e2d2b5;border-radius:99px;white-space:nowrap;pointer-events:none}.hidden{display:none!important}.touchTarget{cursor:grab;touch-action:none;outline:none}.art{mix-blend-mode:multiply}.breathe{animation:breathe 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}.lampBreathe{animation:lamp 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}.happy{animation:happy .72s ease-in-out!important;transform-box:fill-box;transform-origin:center bottom}.sleepy{animation:sleepy 3.2s ease-in-out infinite!important;transform-box:fill-box;transform-origin:center bottom}.walking{animation:walk 3.3s linear both}.guest{animation:guest .8s ease-out}.wag{transform-box:fill-box;transform-origin:right bottom;animation:wag .8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.985)}}@keyframes lamp{50%{transform:rotate(-2deg)}}@keyframes happy{25%{transform:translateY(-10px) rotate(-4deg)}50%{transform:translateY(0) rotate(4deg)}75%{transform:translateY(-6px) rotate(-2deg)}}@keyframes sleepy{50%{transform:rotate(2deg) scaleY(.97)}}@keyframes wag{50%{transform:rotate(13deg)}}@keyframes walk{0%{translate:-150px 0}100%{translate:240px -8px}}@keyframes guest{0%{opacity:0;translate:20px -12px}100%{opacity:1;translate:0 0}}#fx{position:absolute;inset:0;pointer-events:none;z-index:2}.heart{position:absolute;color:#cc846d;animation:float 1.3s ease-out forwards;font-size:clamp(22px,5vw,36px);text-shadow:0 1px 2px #fff4e0} @keyframes float{0%{transform:translate(-50%,0) scale(.45);opacity:0}20%{opacity:1}85%{opacity:.75}100%{transform:translate(calc(-50% + var(--dx)), -82px) scale(1.25);opacity:0}}
+.care{margin-top:18px}.careHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.careHeading h2{font-size:1.05rem;margin:0;font-weight:750;letter-spacing:.1em}.careHeading span{font-size:.75rem;color:#967655}.actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.actions button{border:1px solid #d1b99b;padding:10px 3px 9px;border-radius:12px;background:linear-gradient(#fffdf3,#f9ecd6);box-shadow:0 3px 0 #d7bf99;min-height:67px;font-size:.88rem;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column}.actionIcon{font-size:1.48rem;line-height:1.2;color:#b7735d}.actions #walk{background:linear-gradient(#f5f4e5,#e0e5c9);border-color:#aeb791;box-shadow:0 3px 0 #aeb58d}.bottomActions{display:flex;gap:8px;align-items:center;margin-top:12px}.bottomActions .small:nth-child(2){background:#e9d6bb}.bottomActions #saveNote{margin-left:auto;font-size:.75rem;color:#9c8565}.treasurePanel{margin:16px 0;border:1px solid #d8c3a5;border-radius:14px;background:#fff9ec;padding:13px}.treasurePanel p{font-size:.95rem;line-height:1.5}#collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.treasure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:90px;padding:8px 3px;border:1px solid #e0ccb1;border-radius:12px;background:#f9efda;font-size:.85rem}.treasure i{font-style:normal;font-size:2rem}.treasure span{font-size:.73rem;color:#967655}.foot{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#9b8165;margin-top:19px;gap:12px}.textButton{border:0;background:none;text-decoration:underline;font-size:.72rem}.textButton:focus-visible{outline:2px solid #87755c}dialog{width:min(94%,440px);background:#fff9ed;border:2px solid #bc9970;border-radius:16px;color:var(--ink);padding:18px;line-height:1.65}dialog::backdrop{background:#55473566}dialog h2{margin-top:0}dialog .small{float:right}
+@media(max-width:580px){.book{padding:10px 10px max(15px,env(safe-area-inset-bottom))}.sceneFrame{border-width:5px;border-radius:13px}.scene svg#world{max-height:none}.actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{font-size:.91rem;min-height:59px}.sceneMessage{bottom:2%;padding:6px 8px;min-height:44px;line-height:1.32}.speaker{font-size:.66rem}.careHeading span{font-size:.67rem}.ribbon{padding:8px 10px}.care{margin-top:15px}}@media(prefers-reduced-motion:reduce){.breathe,.lampBreathe,.walking,.wag,.guest,.happy,.sleepy{animation:none!important}.heart{animation-duration:.3s}}
+#babyMove,#lampMove,#rider{mix-blend-mode:multiply}
+#babyMove,#lampMove,#rider{mix-blend-mode:normal}
+.sceneMessage{position:static;border:0;border-top:1px solid #baa07b;border-radius:0;box-shadow:none;min-height:54px;background:#fff8e9;padding:9px 13px;pointer-events:none}
+.sceneFrame{background:#f6e9ce}
+.scene svg#world{max-height:none}
+@media(min-width:850px) and (min-height:800px){.book{max-width:825px}.scene svg#world{max-height:none}}
+@media(max-width:580px){.sceneMessage{font-size:.86rem;padding:7px 10px;min-height:52px}}
+/* Independent 2D puppet joints. All props are separate and hidden by default. */
+#babyMove,#lampMove{animation:none!important}
+#rider{animation:rideBreathe .65s ease-in-out infinite;transform-origin:65% 80%;transform-box:fill-box}
+.rigBaby .babyRoot{transform-box:view-box;transform-origin:128px 269px;animation:babyIdle 3.4s ease-in-out infinite}
+.babyHead{transform-box:view-box;transform-origin:126px 157px;animation:headIdle 4.6s ease-in-out infinite}
+.babyLeftArm,.babyRightArm{transform-box:fill-box;animation:littleArms 3.8s ease-in-out infinite;transform-origin:center top}
+.babyRightArm{animation-delay:-1.8s}
+.babyEyeClosed,.babyClosedEyes,.babyChew,.babySandwich,.babyToy,.lampBlanket,.dogEyeClosed,.goldFur{display:none}
+.babyEyes{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+.dogEyes{transform-box:fill-box;transform-origin:center;animation:dogBlink 4.9s infinite}
+.golden .goldFur{display:inline}
+.rigBaby[data-pose="pet"] .babyRoot{animation:petSway .58s ease-in-out infinite}
+.rigBaby[data-pose="pet"] .babyHead{animation:petHead 1s ease-in-out infinite}
+.rigBaby[data-pose="pet"] .babyEyes,.rigBaby[data-pose="rest"] .babyEyes,.riderPose .babyEyes{display:none}
+.rigBaby[data-pose="pet"] .babyClosedEyes,.rigBaby[data-pose="rest"] .babyClosedEyes,.riderPose .babyClosedEyes{display:inline}
+.rigBaby[data-pose="feed"] .babySandwich{display:inline;animation:sandwichLift 2.9s ease-in-out both}
+.rigBaby[data-pose="feed"] .sandwichBite{animation:bite 2.9s steps(1,end) both;transform-origin:center;transform-box:fill-box}
+.rigBaby[data-pose="feed"] .babyMouth{display:none}
+.rigBaby[data-pose="feed"] .babyChew{display:inline;animation:chew .32s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.rigBaby[data-pose="feed"] .babyLeftArm{animation:armEatL 2.9s ease-in-out both}
+.rigBaby[data-pose="feed"] .babyRightArm{animation:armEatR 2.9s ease-in-out both}
+.rigBaby[data-pose="feed"] .babyHead{animation:headNibble .63s ease-in-out infinite}
+.rigBaby[data-pose="play"] .babyRoot{animation:babyJump .58s ease-in-out infinite}
+.rigBaby[data-pose="play"] .babyLeftArm{animation:playArmL .48s ease-in-out infinite}
+.rigBaby[data-pose="play"] .babyRightArm{animation:playArmR .48s ease-in-out infinite}
+.rigBaby[data-pose="play"] .babyLeftFoot{animation:kick .5s ease-in-out infinite;transform-origin:center top;transform-box:fill-box}
+.rigBaby[data-pose="play"] .babyRightFoot{animation:kick .5s -.25s ease-in-out infinite;transform-origin:center top;transform-box:fill-box}
+.rigBaby[data-pose="play"] .babyToy{display:inline;animation:toyBounce .58s ease-in-out infinite}
+.rigBaby[data-pose="rest"] .babyRoot{animation:napPose 4.3s ease-in-out both}
+.rigBaby[data-pose="rest"] .babyHead{animation:napHead 2.2s ease-in-out infinite}
+.rigBaby[data-pose="chat"] .babyHead{animation:headNibble 1s ease-in-out infinite}
+.lampRoot{transform-box:view-box;transform-origin:57px 156px;animation:lampIdle 4s ease-in-out infinite}
+.lampArmL,.lampArmR{transform-box:fill-box;transform-origin:center top;animation:lampArm 3s ease-in-out infinite}
+.lampArmR{animation-delay:-1.2s}
+.lampLight{animation:glow 4.3s ease-in-out infinite}
+.rigLamp[data-pose="chat"] .lampArmL,.rigLamp.petLamp .lampArmL{animation:lampWave .46s ease-in-out infinite}
+.rigLamp[data-pose="pet"] .lampArmR{animation:lampWave .72s ease-in-out infinite}
+.rigLamp[data-pose="feed"] .lampRoot{animation:lampNod .75s ease-in-out infinite}
+.rigLamp[data-pose="play"] .lampRoot,.rigLamp.petLamp .lampRoot{animation:lampHop .54s ease-in-out infinite}
+.rigLamp[data-pose="rest"] .lampBlanket{display:inline;animation:blanketCarry 4.3s ease-in-out both}
+.rigLamp[data-pose="rest"] .lampRoot{animation:lampTiptoe 4.3s ease-in-out both}
+.dogHead{transform-origin:285px 135px;transform-box:view-box;animation:dogNod 4s ease-in-out infinite}
+.dogTail{transform-origin:102px 137px;transform-box:view-box;animation:dogTail .75s ease-in-out infinite}
+.walkingPuppet .dogRoot{animation:dogBobbing .48s ease-in-out infinite;transform-box:view-box;transform-origin:205px 225px}
+.walkingPuppet .dogNearFore,.walkingPuppet .dogFarHind{animation:dogStep .6s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.walkingPuppet .dogNearHind,.walkingPuppet .dogFarFore{animation:dogStep .6s -.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.riderPose .babyRoot{animation:none;transform:rotate(8deg)}
+.riderPose .babyHead{animation:napHead 2.8s ease-in-out infinite}
+@keyframes babyIdle{50%{transform:scale(1.018,.99)}}
+@keyframes headIdle{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.8deg)}}
+@keyframes littleArms{50%{rotate:6deg}}
+@keyframes blink{0%,91%,96%,100%{transform:scaleY(1)}93%,94%{transform:scaleY(.08)}}
+@keyframes dogBlink{0%,93%,98%,100%{transform:scaleY(1)}95%,96%{transform:scaleY(.12)}}
+@keyframes petSway{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg) scaleY(.98)}}
+@keyframes petHead{50%{transform:rotate(7deg) translateY(1px)}}
+@keyframes sandwichLift{0%{translate:0 34px;opacity:0}15%,73%{translate:0 -7px;opacity:1}85%{translate:0 7px;opacity:1}100%{translate:0 30px;opacity:0}}
+@keyframes bite{0%{scale:1}34%{scale:.87}62%{scale:.68}83%,100%{scale:.35;opacity:0}}
+@keyframes armEatL{0%,100%{rotate:0deg}17%,80%{rotate:-65deg;translate:17px -6px}}
+@keyframes armEatR{0%,100%{rotate:0deg}17%,80%{rotate:65deg;translate:-17px -6px}}
+@keyframes headNibble{50%{transform:rotate(2deg) translateY(3px)}}
+@keyframes chew{50%{transform:scaleY(1.6)}}
+@keyframes babyJump{0%,100%{transform:translateY(0) scale(1.05,.94) rotate(-3deg)}50%{transform:translateY(-25px) scale(.96,1.06) rotate(3deg)}}
+@keyframes playArmL{50%{rotate:55deg}}
+@keyframes playArmR{50%{rotate:-55deg}}
+@keyframes kick{50%{rotate:15deg}}
+@keyframes toyBounce{50%{translate:0 -35px}}
+@keyframes napPose{0%,100%{transform:rotate(0deg)}15%,83%{transform:rotate(-9deg) translateY(8px) scale(1.04,.94)}}
+@keyframes napHead{50%{transform:rotate(-5deg) translateY(5px)}}
+@keyframes lampIdle{50%{transform:rotate(2deg)}}
+@keyframes lampArm{50%{rotate:12deg}}
+@keyframes glow{50%{opacity:.65}}
+@keyframes lampWave{0%,100%{rotate:-32deg}50%{rotate:42deg}}
+@keyframes lampNod{50%{transform:rotate(-8deg)}}
+@keyframes lampHop{50%{transform:translateY(-15px) rotate(6deg)}}
+@keyframes blanketCarry{0%,100%{opacity:0}15%,75%{opacity:1}}
+@keyframes lampTiptoe{0%,100%{transform:translateX(0)}22%,75%{transform:translateX(27px) rotate(5deg)}}
+@keyframes dogNod{50%{rotate:-3deg}}
+@keyframes dogTail{0%,100%{rotate:-9deg}50%{rotate:12deg}}
+@keyframes dogBobbing{50%{transform:translateY(-5px)}}
+@keyframes dogStep{0%,100%{rotate:-15deg}50%{rotate:15deg}}
+@keyframes rideBreathe{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.babyRoot,.babyHead,.babyEyes,.babyLeftArm,.babyRightArm,.lampRoot,.lampArmL,.lampArmR,.dogHead,.dogTail,.dogEyes,.dogRoot,.dogNearFore,.dogNearHind,.dogFarFore,.dogFarHind,#rider{animation:none!important}}
+/* Fixed shoulder pivots: the parts rotate in their own local coordinate systems. */
+.babyLeftArm,.babyRightArm,.lampArmL,.lampArmR{transform-box:view-box;transform-origin:0px 0px}
+@keyframes armEatL{0%,100%{rotate:0deg}17%,80%{rotate:-65deg}}
+@keyframes armEatR{0%,100%{rotate:0deg}17%,80%{rotate:65deg}}
+/* One real-time 3D canvas, responsive fixed-camera dollhouse. */
+.scene{background:#dce3dd}
+.stage3d{position:relative;display:block;width:100%;height:clamp(340px,51svh,575px);overflow:hidden;isolation:isolate;background:#dce3dd}
+.stage3d canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+.scenePoster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:#dce3dd}
+.sceneLoading{position:absolute;z-index:3;left:5%;right:5%;bottom:9%;padding:11px;background:#fffbf2ed;border:1px solid #d8c4a6;border-radius:10px;text-align:center;font-size:.9rem;line-height:1.5}
+.sceneTools{position:absolute;z-index:4;right:2%;bottom:2%;display:flex;gap:6px}
+.sceneTools .small{font-size:.75rem;min-height:35px;padding:6px 9px;background:#fffaf0ed}
+.handTip{font-size:.78rem;top:2%;z-index:4;background:#fffaf0ed}
+.guestBadge{position:absolute;z-index:4;top:12%;right:3%;padding:6px 9px;background:#fffaf0ed;color:#745e49;border:1px solid #dac8a9;border-radius:9px;font-size:.77rem;pointer-events:none}
+#fx{z-index:5}
+.sceneMessage{min-height:68px}
+@media(max-width:580px){.stage3d{height:clamp(310px,45svh,460px)}.sceneTools .small{font-size:.70rem;min-height:35px}.handTip{font-size:.72rem}.sceneMessage{min-height:57px}.book{padding-top:8px}.care{margin-top:12px}}
+.fallbackLink{display:block;margin-top:7px;color:#725032;font-weight:700;text-decoration:underline;padding:8px 0;touch-action:manipulation}
+/* Illustrated personality field guide, independent from renderer. */
+#treasures{padding:19px 17px;width:min(94vw,690px);max-width:690px;max-height:88svh;overflow:auto;overscroll-behavior:contain;border:1px solid #c7ae8a;border-radius:17px;box-shadow:0 14px 50px #3b302c65;background:#fffbf0;color:#644d38;scroll-behavior:smooth}
+#treasures::backdrop{background:#52493d85}
+.bookTop{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #decdb4;padding-bottom:11px}.bookTop h2{font-size:1.4rem;margin:0;letter-spacing:.06em}.bookKicker{font-size:.77rem!important;letter-spacing:.08em;color:#927451;margin:0 0 1px!important}
+.bookProgress{display:flex;align-items:center;gap:9px;margin:14px 0 4px;font-size:.87rem}.bookProgress b{font-size:1.35rem;color:#695541;font-variant-numeric:tabular-nums;white-space:nowrap}.bookProgress progress{flex:1;min-width:35px;height:10px;border:0;border-radius:8px;overflow:hidden;background:#e5d8c0;accent-color:#90a28a}.bookProgress progress::-webkit-progress-bar{background:#e5d8c0;border-radius:8px}.bookProgress progress::-webkit-progress-value{background:#8ca18a;border-radius:8px}
+.bookIntro{font-size:.88rem!important;line-height:1.55!important;margin:8px 0 12px!important}.lastFind{display:flex;gap:12px;align-items:center;padding:8px;background:#f0e7d5;border:1px solid #ddc5a4;border-radius:13px;margin:10px 0}.lastFindImage{width:78px;height:78px;object-fit:contain;background:#fffaf1;border-radius:9px}.lastFindWords{display:flex;flex-flow:column;line-height:1.4;gap:4px}.lastFindWords small,.lastFindWords span{font-size:.74rem;color:#957653}.lastFindWords b{font-size:.99rem}
+.bookTools{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:12px 0;font-size:.85rem;color:#6c8068}.bookTools .small{min-height:35px;padding:6px 9px;font-size:.78rem}
+#collection.bookCollection{display:flex;flex-direction:column;gap:10px}.natureGroup{border:1px solid #ded0b8;border-radius:13px;padding:10px;background:#fbf4e6;scroll-margin-top:10px}.natureGroup.current{border:2px solid #93a689;background:#f1f3e6}.natureGroup.complete{background:#f3edce;border-color:#c9b66e}.natureGroupHeader{display:flex;align-items:center;justify-content:space-between;gap:5px}.natureGroupHeader h3{margin:0;font-size:1.01rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hereBadge{background:#83997d;color:white;font-size:.68rem;border-radius:10px;padding:1px 8px}.groupCounter{font-size:.83rem;color:#8b7758;font-variant-numeric:tabular-nums}.natureHint{margin:3px 0 9px!important;font-size:.76rem!important;color:#988063;line-height:1.3!important}
+.treasureGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.treasureSlot{position:relative;display:flex;flex-flow:column;align-items:center;justify-content:flex-start;min-height:119px;border-radius:9px;text-align:center;gap:2px;background:#fff9ee;border:1px solid #dac9ac;padding:6px 3px 7px}.treasureSlot.unknown{border:1px dashed #c9b99f;background:#efe6d5;color:#a99980;justify-content:center}.unknownIcon{display:grid;place-items:center;background:#e5dbc7;border-radius:50%;width:43px;height:43px;font-size:1.4rem;color:#b3a283;font-weight:650}.unknownName{font-size:.71rem}.slotId{position:absolute;right:6px;top:3px;font-size:.66rem;color:#aa9a7f}.treasureImage{width:min(100%,85px);aspect-ratio:1;object-fit:contain}.treasureName{font-size:.78rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.treasureQty{position:absolute;top:3px;right:4px;background:#f4e8d0;border-radius:10px;padding:1px 5px;font-size:.65rem}.recentSlot{outline:2px solid #d6ad6a;outline-offset:0}
+@media(max-width:580px){#treasures{padding:13px 11px;max-height:88svh}.natureGroup{padding:8px}.treasureSlot{min-height:105px}.treasureName{font-size:.72rem}.treasureImage{width:70px}.bookProgress b{font-size:1.2rem}.bookProgress{gap:7px}.unknownName{font-size:.66rem}.bookTop h2{font-size:1.25rem}.lastFindImage{width:64px;height:64px}.lastFindWords b{font-size:.89rem}}
+#treasures{margin:auto}
+.bookTop{position:sticky;top:-19px;background:#fffbf0;padding-top:7px;z-index:3}
+@media(max-width:580px){.bookTop{top:-13px}}
+/* Demand-led care: the room is the feedback surface. */
+.srOnly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.actions button{min-height:66px}
+.bottomActions #treasureButton{flex:1;text-align:center}
+#needCues{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.needCue{position:absolute;display:none;line-height:1.05;white-space:nowrap;font-weight:750;transform:translate(-50%,-50%);text-shadow:1px 1px 2px #fffaf0,-1px -1px 2px #fffaf0,0 0 5px #fffaf0;animation:needFloat 2.2s ease-in-out infinite;will-change:font-size,opacity}
+.needCue.hunger{color:#966b43}.needCue.sleep{color:#67798e}.needCue.play{color:#b9914e}.needCue.affection{color:#bf7775}
+.needCue.on{display:block}
+@keyframes needFloat{0%,100%{translate:0 1px;opacity:.62}40%{translate:0 -6px;opacity:1}75%{opacity:.8}}
+.natureGroupHeader{margin-bottom:8px}
+@media(max-width:580px){.actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.actions button{min-height:61px;font-size:.80rem;padding:7px 2px}.actionIcon{font-size:1.31rem}.bottomActions .small{font-size:.83rem}.stage3d{height:clamp(330px,51svh,500px)}}
+@media(prefers-reduced-motion:reduce){.needCue{animation:none}}
+/* Legacy compatibility poses and request phase. */
+#dogHome.needSleep{translate:-12px -10px;transform-origin:70% 80%;scale:1 .70;rotate:-5deg}
+#dogHome.needStand{translate:-75px -22px}
+#dogHome.needCarry{translate:-105px -5px}
+#dogHome.needSleep{translate:0 0;scale:1 .76;rotate:0deg}
+#dogHome.needStand,#dogHome.needCarry{translate:0 0}
+.rigBaby[data-pose="noWalk"] .babyRoot{animation:refuseBody 1.5s ease-in-out both}
+.rigBaby[data-pose="noWalk"] .babyHead{animation:refuseHead 1.5s ease-in-out both}
+@keyframes refuseBody{0%,100%{transform:rotate(0deg)}16%,50%,83%{transform:rotate(-5deg) translateX(-3px)}33%,66%{transform:rotate(5deg) translateX(3px)}}
+@keyframes refuseHead{0%,100%{transform:rotate(0deg)}16%,50%,83%{transform:rotate(-15deg) translateX(-5px)}33%,66%{transform:rotate(15deg) translateX(5px)}}
+
+/* Compatibility view: look about on departure, close the eyes on the return. */
+.riderPose.outbound .babyEyes{display:inline}
+.riderPose.outbound .babyClosedEyes{display:none}
+.riderPose.outbound .babyHead{animation:lookAround 1.8s ease-in-out infinite}
+@keyframes lookAround{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.walking.roundTrip{animation:roundTrip 16s linear both}
+@keyframes roundTrip{0%{transform:translate(-410px,338px) scaleX(1);opacity:1}45%{transform:translate(910px,338px) scaleX(1);opacity:1}45.1%{transform:translate(910px,338px) scaleX(1);opacity:0}54.9%{transform:translate(1310px,338px) scaleX(-1);opacity:0}55%{transform:translate(1310px,338px) scaleX(-1);opacity:1}100%{transform:translate(-10px,338px) scaleX(-1);opacity:1}}
+.rigBaby[data-pose="rest"] .babyRoot{animation:lieDown 4.3s ease-in-out both}
+@keyframes lieDown{0%,100%{transform:rotate(0deg)}22%,83%{transform:translate(80px,95px) rotate(-84deg)}}
+
+.babyQuilt{display:none}.rigBaby[data-pose="rest"] .babyQuilt{display:inline;animation:quiltOn 4.3s ease-in-out both}@keyframes quiltOn{0%,19%,90%,100%{opacity:0}30%,83%{opacity:1}}
+
+.actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:580px){.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.actions button{font-size:.77rem;padding:7px 1px}}
+
+.toiletSquat .babyRoot{animation:toiletSquat 1.8s ease-in-out both}@keyframes toiletSquat{0%,100%{transform:none}25%,75%{transform:translateY(9px) scaleY(.93)}}
+
+.actions{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:580px){.actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.actions button{font-size:.87rem;min-height:52px}.actionIcon{font-size:1.25rem}}
+
+.bookReach .babyLeftArm,.bookReach .babyRightArm{opacity:1;display:inline;animation:reachBook .9s ease-in-out infinite alternate}@keyframes reachBook{from{rotate:-45deg}to{rotate:-72deg}}
+
+.babySmile{display:none}.happyMouth .babyMouth{display:none}.happyMouth .babySmile{display:inline}.happyMouth .rigBaby[data-pose="feed"] .babySmile,.happyMouth.crying .babySmile{display:none}
+
+.qualityOptions{margin:0 0 16px;padding:0;border:0;display:grid;gap:10px}.qualityOptions legend{font-weight:700;margin-bottom:10px}.qualityOptions label{display:flex;align-items:center;gap:12px;border:1px solid #d6c2a4;border-radius:12px;padding:12px;background:#fffaf0;cursor:pointer}.qualityOptions input{accent-color:#8c7657;width:20px;height:20px;flex-shrink:0}.qualityOptions span{display:grid;gap:2px}.qualityOptions small{font-size:.82rem;color:#806c56}#qualitySettings{min-height:40px;flex-shrink:0}
+
+#riderRig:not(.outbound) .babyRoot{transform-origin:128px 190px;transform:translate(10px,55px) rotate(77deg)}
+
+.chibiCall{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.chibiCall #chibiStatus{font-variant-numeric:tabular-nums;font-size:.76rem;color:#93684e;white-space:nowrap}.chibiCall #callChibi{background:#fae5d8;color:#985747;border-color:#cda38e;box-shadow:0 2px 0 #c8a18b;padding:7px 12px;min-height:39px}@media(max-width:580px){.chibiCall{gap:5px}.chibiCall #chibiStatus{font-size:.67rem}.chibiCall #callChibi{font-size:.81rem;padding:6px 9px}}
+
+/* Character field guide, styled to match the treasure book. */
+#characters{padding:19px 17px;width:min(94vw,690px);max-width:690px;max-height:88svh;overflow:auto;overscroll-behavior:contain;border:1px solid #c7ae8a;border-radius:17px;box-shadow:0 14px 50px #3b302c65;background:#fffbf0;color:#644d38;margin:auto}
+#characters::backdrop{background:#52493d85}
+.characterCollection{display:grid;gap:10px;margin-top:15px}
+.characterCard{display:grid;grid-template-columns:minmax(85px,27%) 1fr;align-items:center;gap:12px;border:1px solid #decdb4;background:#fbf4e6;padding:9px;border-radius:13px;min-height:112px}
+.characterPortrait{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#e9d9bf,#fffaf0 75%);border-radius:9px}
+.characterPortrait img{width:100%;height:100%;object-fit:contain}
+.characterNumber{letter-spacing:.12em;font-size:.68rem;color:#967655}
+.characterInfo h3{font-size:1.04rem;line-height:1.35;margin:2px 0 5px}
+.characterInfo p{font-size:.91rem;line-height:1.62;margin:0;overflow-wrap:anywhere}
+.characterCard.unknown{border:1px dashed #c9b99f;background:#efe6d5;color:#a49680}
+.characterCard.unknown .characterPortrait{background:#e5dbc7}.characterQuestion{font-size:2rem;color:#b3a283;font-weight:650}
+.bottomActions #characterButton{flex:1;text-align:center;background:#f9ecd6}
+.bottomActions #treasureButton{background:#f9ecd6}
+@media(max-width:580px){#characters{padding:13px 11px}.characterCard{gap:9px;padding:8px;grid-template-columns:85px 1fr}.characterInfo h3{font-size:1rem}.characterInfo p{font-size:.84rem}.bottomActions{flex-wrap:wrap;gap:6px}.bottomActions #characterButton,.bottomActions #treasureButton{min-height:40px;white-space:nowrap;padding:6px 7px}.bottomActions #saveNote{flex-basis:100%;text-align:right}}
+.actions{grid-template-columns:repeat(7,minmax(0,1fr))}
+.actions #bath{background:linear-gradient(#f3faf8,#dcebe3);border-color:#a9c6b7;box-shadow:0 3px 0 #a4b9a9}
+@media(max-width:580px){.actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+.legacySmell{pointer-events:none;animation:legacySmell 2s ease-in-out infinite}.bathEscape #babyMove{animation:legacyScrub .19s ease-in-out infinite alternate}.legacyScrub #lampMove{animation:legacyScrub .33s ease-in-out infinite alternate}.legacyFoam{animation:legacySmell .9s ease-in-out infinite}.legacyFoam,.legacySmell{transform-box:fill-box;transform-origin:center}
+@keyframes legacySmell{0%,100%{opacity:.25;translate:0 5px}50%{opacity:.8;translate:0 -10px}}
+@keyframes legacyScrub{from{rotate:-8deg}to{rotate:8deg}}
+.actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.actions #showTreasure{font-size:.78rem;line-height:1.2;background:linear-gradient(#fffdf2,#f7e7c4);border-color:#d9bf83;box-shadow:0 3px 0 #d5bd8e}
+@media(max-width:580px){.actions #showTreasure{font-size:.72rem;padding:5px 1px}}
+.legacyShowing .babyMouth,.legacyShowing .babySmile{display:none}.legacyShowing .babyLeftArm,.legacyShowing .babyRightArm{display:inline;opacity:1;animation:legacyScrub .24s ease-in-out infinite alternate}.legacyTalkMouth .talkTriangle{animation:talkShape .29s steps(1) infinite}.legacyTalkMouth .talkCaret{animation:talkShape .29s steps(1) infinite reverse}@keyframes talkShape{0%,49%{opacity:1}50%,100%{opacity:0}}
+.actions{grid-template-columns:repeat(7,minmax(0,1fr))}
+.showTreasureButton{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:12px 0 0;padding:9px 8px;min-height:42px;border:1px solid #cfb17c;border-radius:11px;background:linear-gradient(#fffaf0,#f7e5bd);box-shadow:0 2px 0 #d4b98c;font-size:.88rem;font-weight:650;color:#84623b}
+.showTreasureButton:disabled{opacity:.5}
+@media(max-width:580px){.actions{grid-template-columns:repeat(4,minmax(0,1fr))}.showTreasureButton{min-height:39px;padding:7px 5px;font-size:.82rem}}
+.legacyPresenting .babyLeftArm,.legacyPresenting .babyRightArm,.legacyProud .babyLeftArm,.legacyProud .babyRightArm{display:inline;opacity:1}
+.legacyPresenting .legacyShowItem{animation:showLift .43s ease-out both}.legacyProud #babyMove{animation:proudNod .72s ease-out both}
+.legacyPresenting .babyMouth,.legacyProud .babyMouth{display:inline}.legacyPresenting .babySmile,.legacyProud .babySmile{display:none}
+@keyframes showLift{from{translate:0 10px;scale:.94}to{translate:0 -7px;scale:1.05}}@keyframes proudNod{0%{rotate:0deg}55%{rotate:6deg}100%{rotate:-5deg}}
+/* Compatibility renderer has the same randomized six gestures, with mouth
+   shapes still animated continuously during the full explanation. */
+.legacyShowing[data-treasure-gesture="wave"] .babyLeftArm{animation:legacyFastWave .14s ease-in-out infinite alternate}
+.legacyShowing[data-treasure-gesture="raise"] .legacyShowItem{animation:legacyRaise 1.5s ease-in-out both}
+.legacyShowing[data-treasure-gesture="raise"] #babyMove,.legacyShowing[data-treasure-gesture="circle"] #babyMove{animation:legacyTiptoe 1.5s ease-in-out both}
+.legacyShowing[data-treasure-gesture="vehicle"] .legacyShowItem{animation:legacyVehicle .75s ease-in-out infinite}
+.legacyShowing[data-treasure-gesture="circle"] .babyLeftArm,.legacyShowing[data-treasure-gesture="circle"] .babyRightArm{animation:legacyCircle 1.5s linear both}
+.legacyShowing[data-treasure-gesture="tilt"] .legacyShowItem,.legacyShowing[data-treasure-gesture="tilt"] #babyMove{animation:legacyTilt .73s ease-in-out infinite}
+.legacyShowing[data-treasure-gesture="inspect"] #babyMove{animation:legacyNod .38s ease-in-out infinite alternate}
+@keyframes legacyFastWave{from{rotate:-28deg}to{rotate:40deg}}
+@keyframes legacyRaise{0%,100%{translate:0 0}35%,65%{translate:-24px -36px}}
+@keyframes legacyTiptoe{0%,100%{translate:0 0}35%,65%{translate:0 -15px;scale:1 1.04}}
+@keyframes legacyVehicle{0%,100%{translate:0 0;rotate:0deg}25%{translate:31px -17px;rotate:25deg}75%{translate:-12px -25px;rotate:-22deg}}
+@keyframes legacyCircle{0%{rotate:0deg}50%{rotate:-160deg}100%{rotate:0deg}}
+@keyframes legacyTilt{0%,100%{rotate:0deg}25%{rotate:18deg}75%{rotate:-18deg}}
+@keyframes legacyNod{from{rotate:-5deg}to{rotate:9deg}}
+
+.actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.actions #showTreasure{font-size:.87rem;line-height:1.2;padding:7px 2px}
+@media(max-width:580px){.actions #showTreasure{font-size:.84rem;padding:7px 2px}}
+
+.actions .toyDuckIcon,.actions .toyBallIcon{width:1.68rem;height:1.55rem;object-fit:contain;display:block;flex-shrink:0}
+@media(max-width:580px){.actions .toyDuckIcon,.actions .toyBallIcon{width:1.54rem;height:1.34rem}}
+
+/* Treasure rarity is shown even before discovery; never reveal unknown names or art. */
+.treasureGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rarityLegend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;justify-content:center}
+.rarityTag{display:inline-block;max-width:100%;font-size:.66rem;line-height:1.35;padding:3px 5px;border-radius:5px;font-weight:650;white-space:normal;text-align:center;margin-top:auto}
+.rarity0{color:#645b4d;background:#ece1cf}
+.rarity1{color:#275860;background:#dbece9}
+.rarity2{color:#784b24;background:#f8e4a8}
+.treasureSlot{min-height:136px}.treasureSlot.unknown .rarityTag{margin-top:6px}
+@media(max-width:580px){.treasureGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.treasureSlot{min-height:122px}.rarityTag{font-size:.62rem;padding:3px 4px}}
+
+#lampSleep{display:none;position:absolute;pointer-events:none;z-index:6;font-size:1.15rem;transform:translate(-15%,-100%);filter:drop-shadow(0 1px 1px #fff8)}
+#lampSleep.on{display:block;animation:lampDoze 2.3s ease-in-out infinite}
+@keyframes lampDoze{0%,100%{opacity:.65;transform:translate(-15%,-100%)}50%{opacity:1;transform:translate(-10%,-135%)}}
+.lampDozing #lampMove{transform-origin:50% 60%;animation:lampDozeRig 2.7s ease-in-out infinite}
+@keyframes lampDozeRig{0%,100%{rotate:7deg}50%{rotate:13deg}}
+
+.languageControls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.languageControls select{font:inherit;font-size:.82rem;color:#64503c;min-height:40px;border:1px solid #cdb89b;border-radius:9px;background:#fff8e8;padding:4px 7px;max-width:100%}
+html[data-lang=en] .brand h1{letter-spacing:0;font-size:clamp(1.35rem,4.5vw,2rem)}
+html[data-lang=en] .brand span{letter-spacing:.01em}
+html[data-lang=en] .nature b{font-size:clamp(.85rem,3vw,1.1rem);line-height:1.25}
+html[data-lang=en] .actions button{font-size:.80rem;white-space:normal}
+html[data-lang=en] .treasureName{font-size:.76rem;hyphens:auto}
+html[data-lang=en] .bottomActions .small{font-size:.78rem;padding:7px 9px}
+@media(max-width:580px){
+ header{flex-wrap:wrap;gap:6px}.brand{min-width:0;flex:1}
+ .languageControls{gap:4px;flex-direction:column;align-items:stretch}
+ .languageControls select,.languageControls button{min-height:30px;font-size:.73rem;padding:4px 7px}
+ html[data-lang=en] .brand h1{font-size:1.55rem;line-height:1.12}
+ html[data-lang=en] .brand span{font-size:.7rem}
+ html[data-lang=en] .bottomActions{flex-wrap:wrap}
+ html[data-lang=en] .bottomActions .small{font-size:.72rem;padding:7px 8px}
+ html[data-lang=en] .treasureName{font-size:.72rem}
+}

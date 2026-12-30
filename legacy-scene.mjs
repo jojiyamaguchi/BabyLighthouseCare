@@ -1,0 +1,77 @@
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=40';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=40';
+import {needStage} from './state.mjs?v=40';
+const $=id=>document.getElementById(id);
+export class LegacyCareScene{
+ constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
+  $('guest')?.classList.add('hidden');this.sitting=$('homeDog').innerHTML;this.standing=$('walkDog').innerHTML;
+  this.rider=$('riderRig').cloneNode(true);this.rider.id='homeRider';this.rider.classList.add('hidden','touchTarget');$('dogHome').append(this.rider);
+  this.bind($('babyHit'),'baby');this.bind($('lampHit'),'lamp');this.bind(this.rider,'baby');$('lampHit').setAttribute('transform','translate(690 369)');
+  const ns='http://www.w3.org/2000/svg';
+  this.smell=document.createElementNS(ns,'g');this.smell.setAttribute('class','legacySmell hidden');this.smell.innerHTML='<g stroke="#899360" stroke-width="5" stroke-linecap="round" fill="none"><path d="M80 40Q55 21 80 1T80 -39"/><path d="M122 32Q97 11 122 -9T122 -49"/><path d="M165 40Q140 21 165 1T165 -39"/></g>';$('babyHit').append(this.smell);
+  this.bathBack=document.createElementNS(ns,'g');this.bathBack.setAttribute('class','hidden');this.bathBack.setAttribute('transform','translate(440 500)');this.bathBack.innerHTML='<ellipse rx="114" ry="43" fill="#acc9bf" stroke="#789e90" stroke-width="5"/><ellipse rx="95" ry="32" fill="#a5d7df"/>';$('inside').insertBefore(this.bathBack,$('babyHit'));
+  this.bathFront=document.createElementNS(ns,'g');this.bathFront.setAttribute('class','hidden');this.bathFront.setAttribute('transform','translate(440 500)');this.bathFront.innerHTML='<path d="M-113 0 Q-104 62 -70 66 H70 Q104 62 113 0 Q0 75 -113 0Z" fill="#a7c4bb" stroke="#789e90" stroke-width="4"/><g class="legacyFoam hidden" fill="#fffbef" opacity=".9"><circle cx="-64" cy="-17" r="14"/><circle cx="-37" cy="-9" r="11"/><circle cx="-14" cy="-20" r="14"/><circle cx="15" cy="-4" r="12"/><circle cx="47" cy="-17" r="16"/><circle cx="73" cy="-10" r="10"/></g>';$('inside').append(this.bathFront);
+  this.treasureBox=document.createElementNS(ns,'g');this.treasureBox.setAttribute('transform','translate(125 392)');this.treasureBox.innerHTML='<rect x="-24" y="-22" width="73" height="43" rx="5" fill="#b98e61" stroke="#96704e" stroke-width="3"/><rect x="-28" y="-30" width="82" height="13" rx="3" fill="#d4b18a"/><rect x="8" y="-20" width="12" height="14" rx="2" fill="#c7a76a"/>';$('inside').insertBefore(this.treasureBox,$('babyHit'));
+  queueMicrotask(()=>hooks.onReady?.());}
+ bind(el,name){if(!el)return;let down=false,x=0,y=0,reacted=false;el.addEventListener('pointerdown',e=>{if(this.mode==='walk')return;down=true;reacted=false;x=e.clientX;y=e.clientY;try{el.setPointerCapture(e.pointerId)}catch{}});el.addEventListener('pointermove',e=>{if(down&&!reacted&&Math.hypot(e.clientX-x,e.clientY-y)>8){reacted=true;this.hooks.onPet?.(name,e)}});el.addEventListener('pointerup',e=>{if(down&&!reacted)this.hooks.onPet?.(name,e);down=false});el.addEventListener('pointercancel',()=>down=false);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.hooks.onPet?.(name,e)}})}
+ setToilet({due=false,dirty=0}={}){
+  this.toiletDue=due;this.toiletDirty=dirty;$('legacyPoop')?.classList.toggle('hidden',!dirty);
+  if(due&&!this.toiletDoing&&this.mode==='home'&&performance.now()>=this.until){
+   this.toiletDoing=true;this.hooks.onToiletStart?.();
+   const baby=$('babyHit');baby.setAttribute('transform','translate(42 260) scale(.79)');baby.classList.add('toiletSquat');
+   setTimeout(()=>{baby.classList.remove('toiletSquat');this.toiletDoing=false;this.toiletDue=false;this.hooks.onToilet?.()},1800);
+  }
+ }
+ setBathDue(due){this.smell?.classList.toggle('hidden',!due||this.pose==='bath'&&this.bathWashed);}
+ setNeeds(needs,dog){this.needs=needs;this.dog=dog;if(this.mode==='walk')return;if(this.toiletDoing||['bath','showTreasure'].includes(this.pose)&&performance.now()<this.until)return;const stage=needStage(needs.walk||0),active=performance.now()<this.until&&['feed','play','rest','book'].includes(this.pose),ride=stage===3&&!active;const dh=$('dogHome');dh.classList.toggle('hidden',stage===0);for(let [i,c] of ['needSleep','needStand','needCarry'].entries())dh.classList.toggle(c,stage===i+1);
+  dh.setAttribute('transform',stage===1?'translate(555 420) scale(.72)':'translate(505 390) scale(.76)');
+  if(this.lastStage!==stage){$('homeDog').innerHTML=stage===1?this.sitting:this.standing;this.lastStage=stage}
+  setDog('homeDog',dog);if(stage>0)this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');this.rider.classList.toggle('hidden',!ride);$('babyHit').classList.toggle('hidden',ride);
+ const baby=$('babyHit'),sleep=needStage(needs.rest||0),play=needStage(needs.play||0),book=needStage(needs.book||0),wantsBook=book>0&&(needs.book||0)>=Math.max(needs.rest||0,needs.play||0,needs.walk||0);
+ let pos='translate(294 284)';if(this.pose==='rest'&&active)pos='translate(640 330) scale(.79)';else if(!active&&sleep&&needs.rest>=Math.max(needs.play||0,needs.walk||0))pos=sleep===1?'translate(585 315) scale(.84)':'translate(640 330) scale(.79)';else if(!active&&wantsBook)pos=book===1?'translate(110 320) scale(.79)':'translate(36 272) scale(.79)';else if(!active&&stage>0)pos='translate(330 160) scale(.79)';else if(!active&&play)pos='translate(122 380) scale(.79)';
+ baby.setAttribute('transform',pos);baby.classList.toggle('crying',(sleep===3||wantsBook&&book===3)&&!active);baby.classList.toggle('bookReach',wantsBook&&book===2&&!active);this.hooks.onFrame?.()}
+ celebrate(){const baby=$('babyHit');baby.classList.add('happyMouth');clearTimeout(this.smileTimer);this.smileTimer=setTimeout(()=>baby.classList.remove('happyMouth'),15000);}
+ async showTreasure(item){
+  if(this.mode!=='home'||this.toiletDoing)return false;
+  this.pose='showTreasure';this.until=performance.now()+(item?19000:6000);
+  const baby=$('babyHit');this.rider.classList.add('hidden');baby.classList.remove('hidden','crying','bookReach');
+  const show=document.createElementNS('http://www.w3.org/2000/svg','image');show.setAttribute('width','84');show.setAttribute('height','84');show.setAttribute('x','155');show.setAttribute('y','150');show.setAttribute('class','legacyShowItem hidden');if(item)show.setAttribute('href',item[1]);baby.append(show);
+  const mouth=document.createElementNS('http://www.w3.org/2000/svg','g');mouth.setAttribute('class','legacyTalkMouth hidden');mouth.innerHTML='<path class="talkTriangle" d="M130 132L143 153H117Z" fill="#62402e"/><path class="talkCaret" d="M116 151L130 135L144 151" fill="none" stroke="#62402e" stroke-width="3.5" stroke-linecap="round"/>';const rig=baby.querySelector('.rigBaby');if(rig)rig.append(mouth);else baby.append(mouth);
+  baby.setAttribute('transform','translate(92 290)');
+  setTimeout(()=>{if(item){show.classList.remove('hidden');baby.classList.add('legacyPresenting');baby.setAttribute('transform','translate(310 284)');}else{baby.setAttribute('transform','translate(270 284)');baby.classList.add('bathEscape');}},1800);
+  setTimeout(()=>{if(item){baby.classList.remove('legacyPresenting');baby.classList.add('legacyShowing');mouth.classList.remove('hidden');this.hooks.onTreasureTalk?.(item);const sequence=makeTreasureGestures();sequence.forEach((gesture,i)=>setTimeout(()=>{baby.dataset.treasureGesture=gesture;},i*GESTURE_MS));}},3400);
+  setTimeout(()=>{baby.classList.remove('legacyShowing','bathEscape');delete baby.dataset.treasureGesture;mouth.remove();if(item){baby.classList.add('legacyProud');}else baby.setAttribute('transform','translate(92 290)');},item?3400+SHOW_TIMING.talk:4300);
+  if(item)setTimeout(()=>{baby.classList.remove('legacyProud');baby.setAttribute('transform','translate(92 290)');},3400+SHOW_TIMING.talk+SHOW_TIMING.proud);
+  setTimeout(()=>{show.remove();baby.setAttribute('transform','translate(294 284)');this.pose='idle';this.hooks.onCareComplete?.('showTreasure');},item?3400+SHOW_TIMING.talk+SHOW_TIMING.proud+3300:5800);
+  return true;
+ }
+ setView(){} 
+ act(kind){if(kind==='bath'){
+  this.pose='bath';this.until=performance.now()+11500;this.bathWashed=false;
+  const baby=$('babyHit'),lamp=$('lampHit'),foam=this.bathFront.querySelector('.legacyFoam');
+  this.rider.classList.add('hidden');baby.classList.remove('hidden','crying','bookReach');$('dogHome').classList.add('hidden');
+  const go=(o,pos)=>o.setAttribute('transform','translate('+pos+')');
+  go(lamp,'920 380');
+  setTimeout(()=>{this.bathBack.classList.remove('hidden');this.bathFront.classList.remove('hidden');go(lamp,'525 405');go(baby,'110 285');baby.classList.add('bathEscape')},1100);
+  setTimeout(()=>{go(lamp,'240 390');go(baby,'175 300')},2100);
+  setTimeout(()=>{go(lamp,'330 400');go(baby,'310 290');},3200);
+  setTimeout(()=>{baby.classList.remove('bathEscape');go(baby,'330 272');go(lamp,'530 405');foam.classList.remove('hidden');lamp.classList.add('legacyScrub')},4400);
+  setTimeout(()=>{this.bathWashed=true;this.setBathDue(false);foam.classList.add('hidden');lamp.classList.remove('legacyScrub');go(baby,'215 285');this.celebrate();},8200);
+  setTimeout(()=>{this.bathBack.classList.add('hidden');this.bathFront.classList.add('hidden');go(lamp,'920 380');},9600);
+  setTimeout(()=>{go(lamp,'690 369');this.pose='idle';this.hooks.onCareComplete?.('bath')},11500);return;
+ }if(kind==='clean'){
+  this.pose='clean';this.until=performance.now()+2500;const lamp=$('lampHit');lamp.setAttribute('transform','translate(90 405)');
+  setTimeout(()=>{this.hooks.onCleaned?.();$('legacyPoop')?.classList.add('hidden');},1400);
+  setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');this.hooks.onCareComplete?.('clean');},2500);return;
+ }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:6000,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
+ if(kind==='lamp')petLamp();else if(['feed','play','rest','book'].includes(kind)){
+  const lamp=$('lampHit');lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':'translate(920 375)');
+  setTimeout(()=>{lamp.setAttribute('transform','translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);
+  setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');$('legacyReadBook')?.classList.add('hidden');this.hooks.onCareComplete?.(kind)},this.until-performance.now());
+ }else actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)
+ }
+ startWalk(dog){this.mode='walk';$('inside').classList.add('hidden');$('outside').classList.remove('hidden');setDog('walkDog',dog);this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');const wd=$('walkingDog');wd.classList.remove('walking');void wd.getBoundingClientRect();wd.classList.add('walking','roundTrip');$('riderRig').classList.add('outbound');clearTimeout(this.walkTimer);this.walkTimer=setTimeout(()=>$('riderRig').classList.remove('outbound'),8800);}
+ endWalk(){this.mode='home';clearTimeout(this.walkTimer);$('riderRig').classList.remove('outbound');$('walkingDog').classList.remove('roundTrip');$('inside').classList.remove('hidden');$('outside').classList.add('hidden');this.act('pet');}
+ screenPoint(name){const q=name==='baby'?($('babyHit').classList.contains('hidden')?this.rider:$('babyHit')):name==='lamp'?$('lampHit'):$('dogHome');if(!q)return null;let r=q.getBoundingClientRect(),s=$('scene').getBoundingClientRect();return{x:r.left-s.left+r.width*.5,y:r.top-s.top+r.height*.36};}
+ needPoint(k){const p=this.screenPoint('baby');if(!p)return null;let d=({food:[0,67],rest:[-24,-12],play:[30,-4],pet:[22,24]})[k]||[0,0];return{x:p.x+d[0],y:p.y+d[1]}}
+}
