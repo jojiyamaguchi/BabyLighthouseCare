@@ -47,10 +47,10 @@ function updateCues(force=false){
  const xOffset=k==='rest'?-size*.7:k==='play'?size*.62:k==='pet'?size*.78:0;const yOffset=k==='rest'?-size*.6:k==='play'?-size*.5:k==='pet'?size*.56:0;el.style.left=clampCueCenter(pos.x+xOffset,el.offsetWidth,s.width)+'px';el.style.top=clampCueCenter(pos.y+yOffset,el.offsetHeight,s.height)+'px';
  }
 }
-let barkContext=null,barkBuffer=null,barkLoading=null,babbleBuffer=null,babbleLoading=null;
-function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=40').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
-function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=fetch('baby-babble.wav?v=40').then(r=>r.arrayBuffer()).then(b=>barkContext.decodeAudioData(b)).then(b=>babbleBuffer=b).catch(()=>{});}
-function babble(){if(!barkContext||!babbleBuffer||barkContext.state!=='running')return;try{const src=barkContext.createBufferSource(),gain=barkContext.createGain();src.buffer=babbleBuffer;gain.gain.value=.24;src.connect(gain).connect(barkContext.destination);src.start();}catch(_){}}
+let barkContext=null,barkBuffer=null,barkLoading=null,babbleBuffers=[],babbleLoading=null;
+function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=43').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
+function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=43').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
+function babble(){if(!barkContext||!babbleBuffers.length||barkContext.state!=='running')return;try{const src=barkContext.createBufferSource(),gain=barkContext.createGain();src.buffer=babbleBuffers[Math.floor(Math.random()*babbleBuffers.length)];gain.gain.value=.12;src.connect(gain).connect(barkContext.destination);src.start();}catch(_){}}
 function bark(){if(!barkContext||!barkBuffer||barkContext.state!=='running')return;try{const a=barkContext.createBufferSource(),gain=barkContext.createGain();a.buffer=barkBuffer;a.playbackRate.value=.94+Math.random()*.14;gain.gain.value=.20;a.connect(gain).connect(barkContext.destination);a.start();}catch(_){}}
 const chibiButton=$('callChibi');let chibiRevealed=chibiUnlocked(state);
 function refreshChibi(){
