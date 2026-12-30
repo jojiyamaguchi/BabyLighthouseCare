@@ -154,10 +154,10 @@
 @keyframes lookAround{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .walking.roundTrip{animation:roundTrip 16s linear both}
 @keyframes roundTrip{0%{transform:translate(-410px,338px) scaleX(1);opacity:1}45%{transform:translate(910px,338px) scaleX(1);opacity:1}45.1%{transform:translate(910px,338px) scaleX(1);opacity:0}54.9%{transform:translate(1310px,338px) scaleX(-1);opacity:0}55%{transform:translate(1310px,338px) scaleX(-1);opacity:1}100%{transform:translate(-10px,338px) scaleX(-1);opacity:1}}
-.rigBaby[data-pose="rest"] .babyRoot{animation:lieDown 4.3s ease-in-out both}
-@keyframes lieDown{0%,100%{transform:rotate(0deg)}22%,83%{transform:translate(80px,95px) rotate(-84deg)}}
+.rigBaby[data-pose="rest"] .babyRoot{animation:lieDown 35.148s ease-in-out both}
+@keyframes lieDown{0%,100%{transform:rotate(0deg)}4.5%,97.36%{transform:translate(80px,95px) rotate(-84deg)}}
 
-.babyQuilt{display:none}.rigBaby[data-pose="rest"] .babyQuilt{display:inline;animation:quiltOn 4.3s ease-in-out both}@keyframes quiltOn{0%,19%,90%,100%{opacity:0}30%,83%{opacity:1}}
+.babyQuilt{display:none}.rigBaby[data-pose="rest"] .babyQuilt{display:inline;animation:quiltOn 35.148s ease-in-out both}@keyframes quiltOn{0%,3.57%,98.12%,100%{opacity:0}5.63%,97.36%{opacity:1}}
 
 .actions{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:580px){.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.actions button{font-size:.77rem;padding:7px 1px}}
@@ -207,9 +207,9 @@
 .showTreasureButton:disabled{opacity:.5}
 @media(max-width:580px){.actions{grid-template-columns:repeat(4,minmax(0,1fr))}.showTreasureButton{min-height:39px;padding:7px 5px;font-size:.82rem}}
 .legacyPresenting .babyLeftArm,.legacyPresenting .babyRightArm,.legacyProud .babyLeftArm,.legacyProud .babyRightArm{display:inline;opacity:1}
-.legacyPresenting .legacyShowItem{animation:showLift .43s ease-out both}.legacyProud #babyMove{animation:proudNod .72s ease-out both}
+.legacyPresenting .legacyShowItem{animation:showLift .43s ease-out both}.legacyProud #babyMove{animation:proudNod 1.9s ease-in-out both}
 .legacyPresenting .babyMouth,.legacyProud .babyMouth{display:inline}.legacyPresenting .babySmile,.legacyProud .babySmile{display:none}
-@keyframes showLift{from{translate:0 10px;scale:.94}to{translate:0 -7px;scale:1.05}}@keyframes proudNod{0%{rotate:0deg}55%{rotate:6deg}100%{rotate:-5deg}}
+@keyframes showLift{from{translate:0 10px;scale:.94}to{translate:0 -7px;scale:1.05}}@keyframes proudNod{0%{rotate:0deg}20%,51.6%{rotate:-4deg;translate:0 0;scale:1}62.8%,85.1%{rotate:5deg;translate:0 7px;scale:1 .96}74%,96.3%,100%{rotate:-4deg;translate:0 0;scale:1}}
 /* Compatibility renderer has the same randomized six gestures, with mouth
    shapes still animated continuously during the full explanation. */
 .legacyShowing[data-treasure-gesture="wave"] .babyLeftArm{animation:legacyFastWave .14s ease-in-out infinite alternate}
@@ -268,3 +268,24 @@ html[data-lang=en] .bottomActions .small{font-size:.78rem;padding:7px 9px}
  html[data-lang=en] .bottomActions .small{font-size:.72rem;padding:7px 8px}
  html[data-lang=en] .treasureName{font-size:.72rem}
 }
+
+#callChibi{position:relative;isolation:isolate}
+#callChibi.chibiPop{animation:chibiInvitationPop .52s cubic-bezier(.2,.85,.3,1) both}
+#callChibi.chibiPop::before{content:"";position:absolute;inset:-4px;border:2px solid #e7b9a2;border-radius:inherit;pointer-events:none;animation:chibiInvitationRing .68s ease-out both}
+#callChibi.chibiPop::after{content:"✦  ✧";position:absolute;left:50%;top:-11px;color:#d88865;transform:translateX(-50%);pointer-events:none;font-size:14px;animation:chibiInvitationSpark .72s ease-out both}
+@keyframes chibiInvitationPop{0%{opacity:0;transform:scale(.35)}55%{opacity:1;transform:scale(1.14)}78%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes chibiInvitationRing{0%{opacity:.95;transform:scale(.72)}100%{opacity:0;transform:scale(1.2,1.46)}}
+@keyframes chibiInvitationSpark{0%{opacity:0;translate:0 12px;scale:.3}30%{opacity:1;scale:1}100%{opacity:0;translate:0 -18px;scale:1.12}}
+@media(prefers-reduced-motion:reduce){#callChibi.chibiPop,#callChibi.chibiPop::before,#callChibi.chibiPop::after{animation:none}#callChibi.chibiPop::before,#callChibi.chibiPop::after{display:none}}
+
+.rigBaby[data-pose="rest"] .babyEyes{display:inline;transform-box:fill-box;transform-origin:center;animation:napEyesDroop 35.148s linear both}
+.rigBaby[data-pose="rest"] .babyClosedEyes{display:inline;animation:napEyesClosed 35.148s linear both}
+@keyframes napEyesDroop{0%,5.26%{scale:1 1;opacity:1}6.38%{scale:1 .8;opacity:1}6.95%{scale:1 .1;opacity:.1}7.89%{scale:1 .66;opacity:1}8.83%{scale:1 .45;opacity:1}9.58%{scale:1 .09;opacity:.1}10.52%{scale:1 .25;opacity:1}12.02%,97.75%{scale:1 .09;opacity:0}100%{scale:1 1;opacity:1}}
+@keyframes napEyesClosed{0%,6.38%,7.89%,8.83%,10.52%{opacity:0}6.95%,9.58%,12.02%,97.75%{opacity:1}100%{opacity:0}}
+
+.bgmToggle{display:flex;align-items:center;gap:8px;padding:11px 0;margin:5px 0;color:inherit;font-size:.9rem;cursor:pointer}.bgmToggle input{accent-color:#a68164;width:1.05rem;height:1.05rem}
+
+.rigBaby.napDreamMurmur .babyHead{animation:napDreamMurmur var(--dream-time,1.4s) ease-in-out both}
+.rigBaby.napDreamRoll .babyRoot{rotate:calc(7deg * var(--dream-sign,1));transition:rotate .55s ease-in-out}
+.rigBaby[data-pose="rest"] .babyRoot{transition:rotate .55s ease-in-out}
+@keyframes napDreamMurmur{0%,100%{transform:rotate(0deg)}24%,72%{transform:rotate(-7deg) translateY(2px)}50%{transform:rotate(5deg)}}

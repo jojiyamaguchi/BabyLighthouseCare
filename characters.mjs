@@ -4,8 +4,8 @@ export const CHARACTERS=Object.freeze([
  {id:'baby',name:'灯台の赤ちゃん',description:'謎の赤ちゃん。灯台の下で見つけられて、町の人達に大切にされてる。大きくなったら立派な灯台になる、と思っているらしい。',portrait:'characters/baby.png'},
  {id:'lamp',name:'灯台さん',description:'灯台の妖精。灯台の赤ちゃんの正体を知る唯一の存在で、よき理解者で、お世話好き。',portrait:'characters/lighthouse.png'},
  {id:'alf',name:'アルフ',description:'ラブラドールレトリバーのおじいちゃん。引退した盲導犬。老後の楽しみは灯台の赤ちゃんとのお散歩。',portrait:'characters/alf.png'},
- {id:'rapunzel',name:'ラプンツェル',description:'ラブラドールレトリバーのおじょうさん。引退した盲導犬。灯台の赤ちゃんのたからものを見るのが好き。',portrait:'characters/rapunzel.png'},
- {id:'chibi',name:'チビ',description:'灯台さんの愛犬。海辺の小さな灯台に住む灯台の妖精。灯台の赤ちゃんととても仲良し。',portrait:'characters/chibi.png'}
+ {id:'rapunzel',name:'ラプンツェル',description:'ラブラドールレトリバーのおじょうさん。引退した盲導犬。灯台の赤ちゃんとたからもの探しをするのが好き。いつもアルフが先に行っちゃうので、灯台の赤ちゃんをお散歩するのはめずらしい。',portrait:'characters/rapunzel.png'},
+ {id:'chibi',name:'チビ',description:'灯台さんの愛犬。海辺の小さな灯台に住む灯台の妖精。チビと一緒だと、灯台の赤ちゃんはいろんなことを一緒にやりたくなる。',portrait:'characters/chibi.png'}
 ]);
 export const initialCharacters=()=>['baby','lamp'];
 export function normalizeCharacters(raw){

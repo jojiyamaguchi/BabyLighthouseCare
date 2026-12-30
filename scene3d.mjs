@@ -1,15 +1,25 @@
-import {t} from './i18n.mjs?v=40';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=40';
-import {BathMethods} from './bath.mjs?v=40';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=55';
+import {t} from './i18n.mjs?v=55';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=55';
+import {BathMethods} from './bath.mjs?v=55';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {needStage} from './state.mjs?v=40';
-import {applyPlush} from './plush.mjs?v=40';
-import {ChibiMethods} from './chibi.mjs?v=40';
-import {LivingMethods} from './life3d.mjs?v=40';
+import {needStage} from './state.mjs?v=55';
+import {applyPlush} from './plush.mjs?v=55';
+import {ChibiMethods} from './chibi.mjs?v=55';
+import {LivingMethods} from './life3d.mjs?v=55';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+// Blanket on at 28% of the nap. Two slow blinks while the eyelids droop,
+// then stay asleep until the blanket comes off.
+export function napEyeOpen(p){
+ const base=lerp(1,.09,smooth((p-.28)/.36));
+ const blink1=Math.max(0,1-Math.abs(p-.37)/.042),blink2=Math.max(0,1-Math.abs(p-.51)/.055);
+ const blink=smooth(Math.max(blink1,blink2));
+ const closed=lerp(base,.09,blink);
+ return lerp(closed,1,smooth((p-.88)/.12));
+}
 export const WALK_TIMING=Object.freeze({outward:7200,away:1600,returning:7200,total:16000});
 const assets={room:'room',baby:'baby',lamp:'lighthouse',alf:'alf',rapunzel:'rapunzel',chibi:'chibi'};
 const guestColors={'アラヒサ':0x879b86,'イシカリ':0xbd7364,'アメデ':0xe9dfc5,'ブラッドリー':0xb7946a};
@@ -207,9 +217,9 @@ export class CareScene {
    const visible=stage>0&&dog===selected;
    if(!visible){dog.group.visible=false;if(dog.shadow)dog.shadow.visible=false;this.restoreDog(dog);dog.needStage=0;continue}
    const left=dog.name==='alf',b=this.babyBase||this.baby.home,cam=this.camera?.position||V(6,8.6,14),tar=this.target||V(0,1.8,.35),right=V(cam.z-tar.z,0,-(cam.x-tar.x)).normalize();
-   const lateral=p=>Math.abs((p.x-b.x)*right.x+(p.z-b.z)*right.z);
-   const corners=[V(left?-4.45:4.45,.022,1.45),V(left?4.45:-4.45,.022,1.45)];
-   const corner=lateral(corners[0])>=3.1?corners[0]:corners[1];
+   // A sleeping dog has its own fixed resting spot. Baby/camera motion
+   // must never swap the sleeping dog's side or slide it across the floor.
+   const corner=V(left?-4.45:4.45,.022,1.45);
    let best=null,score=-Infinity;
    for(let i=0;i<24;i++){const a=i*Math.PI/12,candidate=V(clamp(b.x+4.55*Math.cos(a),-4.55,4.55),.022,clamp(b.z+4.55*Math.sin(a),-1.1,2.45));
     const d=Math.hypot(candidate.x-b.x,candidate.z-b.z),side=(candidate.x-b.x)*right.x+(candidate.z-b.z)*right.z;
@@ -221,11 +231,14 @@ export class CareScene {
    if(!dog.group.visible||!dog.needStage){dog.group.position.copy(corner);dog.group.rotation.y=left?.20:-.25;dog.sleepBlend=stage===1?1:0;}
    dog.group.visible=true;if(dog.shadow)dog.shadow.visible=true;dog.needStage=stage;
    const dx=goal.x-dog.group.position.x,dz=goal.z-dog.group.position.z,dist=Math.hypot(dx,dz);
-   const speed=.061;if(dist>.035){let f=Math.min(speed/dist,1);dog.group.position.x+=dx*f;dog.group.position.z+=dz*f;}
-   dog.sleepBlend=lerp(dog.sleepBlend||0,stage===1?1:0,.12);
-   if(dog.sleepBlend>.022||stage===1){this.sleepingPose(dog,dog.sleepBlend);dog.group.rotation.y=lerp(dog.group.rotation.y,left?.20:-.25,.11)}
+   // When the demand changes, rise before moving; only lie down once
+   // the resting spot has been reached. The pose never travels in X/Z.
+   const shouldSleep=stage===1&&dist<=.035;
+   dog.sleepBlend=lerp(dog.sleepBlend||0,shouldSleep?1:0,.12);
+   if(dog.sleepBlend>.022||shouldSleep){this.sleepingPose(dog,dog.sleepBlend);dog.group.rotation.y=lerp(dog.group.rotation.y,left?.20:-.25,.11)}
    else{
     this.restoreDog(dog);dog.group.position.y=.022;
+    const speed=.061;if(dist>.035){let f=Math.min(speed/dist,1);dog.group.position.x+=dx*f;dog.group.position.z+=dz*f;}
     const desired=dist>.10?Math.atan2(dx,dz):Math.atan2(b.x-dog.group.position.x,b.z-dog.group.position.z);
     let delta=Math.atan2(Math.sin(desired-dog.group.rotation.y),Math.cos(desired-dog.group.rotation.y));dog.group.rotation.y+=delta*.10;
     this.setClip(dog,dist>.10?'Walk':dog.reactionUntil>now?'Happy':'Idle');
@@ -263,12 +276,13 @@ export class CareScene {
  this.setClip(a,'Idle',0);a.group.visible=false;a.needStage=0;if(a.shadow)a.shadow.visible=false;this.outside.visible=false;this.home.visible=true;this.mode='home';this.endChibiWalk?.(performance.now());this.walkActor=null;this.waitingDog=null;this.mountStart=null;if(this.babyBase)this.babyBase.copy(this.baby.home);this.goalKey='';this.pose='returnSleep';this.poseStart=performance.now();this.poseDuration=1600;this.updateBaby(this.poseStart);this.updateCamera(true);
  }
  updateBaby(now,riding=false){
- if(!this.baby)return;let elapsed=now-this.poseStart,pose=riding?'ride':elapsed<this.poseDuration?this.pose:'idle',t=this.time,progress=clamp(elapsed/Math.max(1,this.poseDuration),0,1),ease=smooth(progress*5)*smooth((1-progress)*5);
+ if(!this.baby)return;let elapsed=now-this.poseStart,pose=riding?'ride':elapsed<this.poseDuration?this.pose:'idle',t=this.time,progress=pose==='rest'?napProgress(elapsed):clamp(elapsed/Math.max(1,this.poseDuration),0,1),ease=smooth(progress*5)*smooth((1-progress)*5);
  let root=this.baby.group,torso=this.torso,head=this.head;
  if(torso){torso.scale.set(1+.008*Math.sin(t*2.3),1-.012*Math.sin(t*2.3),1+.008*Math.sin(t*2.3));torso.rotation.z=0;torso.rotation.x=0;}
  let headX=0,headY=0,headZ=.035*Math.sin(t*1.1),reach=0,shut=false;
  if(!riding){root.position.copy(this.babyBase||this.baby.home);root.rotation.set(0,this.babyYaw??this.baby.yaw,0);}
  this.sandwich.visible=pose==='feed'&&progress>.08&&progress<.84;this.toy.visible=pose==='play';this.blanket.visible=pose==='rest'&&progress>.28&&progress<.86;
+ if(this.bedPillow){this.bedPillow.scale.y=1;this.bedPillow.position.y=.39;}
  if(pose==='noWalk'){
  const wave=Math.sin(progress*Math.PI*6);headY=.62*wave*ease;headZ=.10*wave*ease;headX=-.10*ease;
  root.rotation.y=(this.babyYaw??this.baby.yaw)+.12*wave*ease;root.rotation.z=.075*Math.sin(progress*Math.PI*6)*ease;root.position.z-=.11*ease;
@@ -285,8 +299,9 @@ export class CareScene {
  }
  if(pose==='rest'){
   const lie=smooth(progress/.24)*smooth((1-progress)/.14),yaw=this.babyYaw??this.baby.yaw;
-  shut=progress>.08;headX=.035;headZ=.025*Math.sin(t*1.7)*lie;
-  root.rotation.set(0,yaw,0);root.rotateZ(-Math.PI/2*lie);
+  if(this.bedPillow){this.bedPillow.scale.y=lerp(1,.42,lie);this.bedPillow.position.y=lerp(.39,.30,lie);}
+  const dream=dreamMotion(this.service?.napDreams,elapsed);headX=.035+.065*smooth((progress-.28)/.35)+dream.x;headY=dream.y;headZ=.025*Math.sin(t*1.7)*lie+dream.z;
+  root.rotation.set(0,yaw,0);root.rotateZ(-Math.PI/2*lie);root.rotateY(dream.roll);
   root.position.x-=Math.cos(yaw)*1.02*lie;root.position.z+=Math.sin(yaw)*1.02*lie;
   root.position.y=lerp(root.position.y,.92,lie)+.015*Math.sin(t*2.1)*lie;
   if(torso)torso.scale.y=1;
@@ -337,7 +352,7 @@ export class CareScene {
  if(head){head.quaternion.copy(this.headRest);head.rotateX(headX);head.rotateY(headY);head.rotateZ(headZ)}
  for(let i=0;i<this.arms.length;i++){let a=this.arms[i];a.matrixAutoUpdate=true;a.quaternion.copy(this.armRest[i]);const s=reach>.001?Math.max(.0001,reach):.0001;a.scale.setScalar(s);if(this.bookReaching){const sign=i===0?1:-1;a.rotateY(sign*.55);a.rotateZ(-sign*(1.03+.12*Math.sin(t*5.8)));a.rotateX(-.25);}
  if(pose==='feed')a.rotateY((i===0?1:-1)*.90);if(pose==='play')a.rotateZ((i===0?-1:1)*.45*Math.sin(t*8))}
- const blink=shut||(this.seated&&!riding?(t%1.05)>.87:(t%5.2)>5.06);for(let e of this.eyes)e.scale.y=blink?.09:1;
+ const blink=shut||(this.seated&&!riding?(t%1.05)>.87:(t%5.2)>5.06);for(let e of this.eyes)e.scale.y=pose==='rest'?napEyeOpen(progress):blink?.09:1;
  for(let i=0;i<this.feet.length;i++){let f=this.feet[i];f.quaternion.copy(this.footRest[i]);if(!riding&&this.walkingBaby)f.rotateX(.28*Math.sin(t*10+i*2*Math.PI/3));if(!riding&&this.seated&&pose!=='rest')f.rotateX(i===2?.35:-.39);}
  }
  updateWalk(now){

@@ -1,6 +1,7 @@
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=40';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=40';
-import {needStage} from './state.mjs?v=40';
+import {NAP_TIMING} from './nap-timing.mjs?v=55';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=55';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=55';
+import {needStage} from './state.mjs?v=55';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -24,7 +25,7 @@ export class LegacyCareScene{
  }
  setBathDue(due){this.smell?.classList.toggle('hidden',!due||this.pose==='bath'&&this.bathWashed);}
  setNeeds(needs,dog){this.needs=needs;this.dog=dog;if(this.mode==='walk')return;if(this.toiletDoing||['bath','showTreasure'].includes(this.pose)&&performance.now()<this.until)return;const stage=needStage(needs.walk||0),active=performance.now()<this.until&&['feed','play','rest','book'].includes(this.pose),ride=stage===3&&!active;const dh=$('dogHome');dh.classList.toggle('hidden',stage===0);for(let [i,c] of ['needSleep','needStand','needCarry'].entries())dh.classList.toggle(c,stage===i+1);
-  dh.setAttribute('transform',stage===1?'translate(555 420) scale(.72)':'translate(505 390) scale(.76)');
+  dh.setAttribute('transform',stage===1?(dog==='アルフ'?'translate(60 420) scale(.72)':'translate(555 420) scale(.72)'):'translate(505 390) scale(.76)');
   if(this.lastStage!==stage){$('homeDog').innerHTML=stage===1?this.sitting:this.standing;this.lastStage=stage}
   setDog('homeDog',dog);if(stage>0)this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');this.rider.classList.toggle('hidden',!ride);$('babyHit').classList.toggle('hidden',ride);
  const baby=$('babyHit'),sleep=needStage(needs.rest||0),play=needStage(needs.play||0),book=needStage(needs.book||0),wantsBook=book>0&&(needs.book||0)>=Math.max(needs.rest||0,needs.play||0,needs.walk||0);
@@ -63,7 +64,7 @@ export class LegacyCareScene{
   this.pose='clean';this.until=performance.now()+2500;const lamp=$('lampHit');lamp.setAttribute('transform','translate(90 405)');
   setTimeout(()=>{this.hooks.onCleaned?.();$('legacyPoop')?.classList.add('hidden');},1400);
   setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');this.hooks.onCareComplete?.('clean');},2500);return;
- }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:6000,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
+ }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:NAP_TIMING.total+1700,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
  if(kind==='lamp')petLamp();else if(['feed','play','rest','book'].includes(kind)){
   const lamp=$('lampHit');lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':'translate(920 375)');
   setTimeout(()=>{lamp.setAttribute('transform','translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);

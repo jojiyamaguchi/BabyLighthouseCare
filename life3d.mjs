@@ -1,5 +1,6 @@
+import {NAP_TIMING,makeDreamEvents} from './nap-timing.mjs?v=55';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=40';
+import {needStage} from './state.mjs?v=55';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -21,6 +22,36 @@ export const LivingMethods={
   const rim=mesh(new THREE.TorusGeometry(.93,.235,18,48),0xaabdb0);rim.rotation.x=Math.PI/2;rim.scale.set(1,1,.78);rim.position.y=.24;this.bed.add(rim);
   const pad=mesh(new THREE.SphereGeometry(1,36,20),0xded9c6);pad.scale.set(.83,.125,.83);pad.position.y=.16;this.bed.add(pad);
   const seam=mesh(new THREE.TorusGeometry(1.085,.018,8,48),0x809987);seam.rotation.x=Math.PI/2;seam.position.y=.22;this.bed.add(seam);
+  // Plump rectangular pillow with rounded corners, a stitched edge and
+  // crescent moons on blue fabric. Compresses gently under the sleeping head.
+  this.bedPillow=new THREE.Group();this.bedPillow.name='三日月のふかふかまくら';
+  this.bedPillow.position.set(.58,.39,-.16);this.bedPillow.rotation.y=.28;this.bed.add(this.bedPillow);
+  const pillowGeo=new THREE.SphereGeometry(1,48,28),pp=pillowGeo.attributes.position,uv=pillowGeo.attributes.uv;
+  const squish=(n,e)=>Math.sign(n)*Math.pow(Math.abs(n),e);
+  const pillowX=.68,pillowY=.26,pillowZ=.48;
+  for(let i=0;i<pp.count;i++){
+   const x=pillowX*squish(pp.getX(i),.38),y=pillowY*squish(pp.getY(i),.78),z=pillowZ*squish(pp.getZ(i),.38);
+   pp.setXYZ(i,x,y,z);uv.setXY(i,.5+x/(2*pillowX),.5+z/(2*pillowZ));
+  }
+  pillowGeo.computeVertexNormals();
+  // The little moons are part of the fabric, not floating objects.
+  const size=192,texels=new Uint8Array(size*size*4),moons=[[.29,.28,.127,-.25],[.70,.68,.15,.26],[.70,.19,.083,-.30],[.25,.77,.095,.3]];
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=(x+.5)/size,v=(y+.5)/size;let mask=0;
+   for(const [cx,cy,r,angle] of moons){
+    const a=(u-cx)*pillowX/pillowZ,b=v-cy,c=Math.cos(angle),d=Math.sin(angle),mx=a*c+b*d,my=-a*d+b*c;
+    const outer=THREE.MathUtils.smoothstep(r-Math.hypot(mx,my),-.008,.008);
+    const inner=THREE.MathUtils.smoothstep(Math.hypot(mx-r*.53,my+r*.13)-r*.86,-.008,.008);
+    mask=Math.max(mask,outer*inner);
+   }
+   const o=4*(y*size+x),weave=1.5*Math.sin(x*2.4)*Math.sin(y*2.3);
+   for(let c=0;c<3;c++)texels[o+c]=Math.round(lerp([161,187,204][c],[255,236,180][c],mask)+weave);texels[o+3]=255;
+  }
+  const moonFabric=new THREE.DataTexture(texels,size,size,THREE.RGBAFormat);moonFabric.name='三日月柄';moonFabric.colorSpace=THREE.SRGBColorSpace;moonFabric.magFilter=THREE.LinearFilter;moonFabric.minFilter=THREE.LinearMipmapLinearFilter;moonFabric.generateMipmaps=true;moonFabric.needsUpdate=true;
+  const pillowMesh=mesh(pillowGeo,0xffffff);pillowMesh.material.map=moonFabric;this.bedPillow.add(pillowMesh);
+  const pipingPts=Array.from({length:96},(_,i)=>{const a=i*2*Math.PI/96;return V(pillowX*squish(Math.cos(a),.38),0,pillowZ*squish(Math.sin(a),.38))});
+  this.bedPillow.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pipingPts,true),96,.017,8,true),0xece3cc));
+
   this.toiletDirty=0;this.toiletDue=false;this.toiletDoing=false;
   this.toiletSheet=new THREE.Group();this.toiletSheet.name='トイレシーツ';this.toiletSheet.position.copy(TOILET);this.home.add(this.toiletSheet);
   this.box([1.81,.04,1.57],0xabc9d4,V(0,-.025,0),this.toiletSheet);
@@ -197,7 +228,8 @@ export const LivingMethods={
   }else if(s.phase==='deliver'&&this.moveLamp(s.route,dt)){
    if(s.kind==='rest'&&dist(this.babyBase,BED)>.20){this.setClip(lamp,'Idle');return;}
    s.phase='care';s.at=now;this.carried[s.kind].visible=false;
-   this.pose=s.kind;this.poseStart=now;this.poseDuration={feed:3200,play:3000,rest:6600,clean:2000,book:6200}[s.kind];
+   this.pose=s.kind;this.poseStart=now;this.poseDuration={feed:3200,play:3000,rest:NAP_TIMING.total,clean:2000,book:6200}[s.kind];
+   if(s.kind==='rest')s.napDreams=makeDreamEvents();
    const look=s.kind==='clean'?TOILET:this.babyBase;lamp.group.rotation.y=Math.atan2(look.x-lamp.group.position.x,look.z-lamp.group.position.z);
    this.setClip(lamp,'Idle');
    if(s.kind==='book')this.readBook.visible=true;

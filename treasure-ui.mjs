@@ -1,5 +1,5 @@
-import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=40';
-import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=40';
+import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=55';
+import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=55';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 let lastSignature='';

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=40';
+import {CHIBI_EXIT_MS} from './state.mjs?v=55';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
@@ -60,10 +60,10 @@ export const ChibiMethods={
   for(const o of a.lights)o.visible=!sleep;a.closedEye.visible=sleep;
   a.motion=mode;
  },
- chibiMove(goal,dt,speed=4.6){
+ chibiMove(goal,dt,speed=4.6,maxZ=4.0){
   const a=this.chibi,p=a.group.position,dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz);
   if(len<.045){p.x=goal.x;p.z=goal.z;return true}
-  const step=Math.min(len,speed*dt);p.x+=dx*step/len;p.z+=dz*step/len;p.y=.022;p.x=clamp(p.x,-7.85,6.2);p.z=clamp(p.z,-3.5,4.0);
+  const step=Math.min(len,speed*dt);p.x+=dx*step/len;p.z+=dz*step/len;p.y=.022;p.x=clamp(p.x,-7.85,6.2);p.z=clamp(p.z,-3.5,maxZ);
   a.group.rotation.y=angle(a.group.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*18));return len<=step+.05;
  },
  chibiLook(target,dt){let a=this.chibi,p=a.group.position;a.group.rotation.y=angle(a.group.rotation.y,Math.atan2(target.x-p.x,target.z-p.z),Math.min(1,dt*13));},
@@ -112,8 +112,8 @@ export const ChibiMethods={
   if(now>this.chibiEnd&&!this.chibiLeaving){this.chibiPresent=false;this.chibiLeaving=now;this.chibiExitFrom=p.clone();return}
   const b=this.babyBase||this.baby.home,t=now/1000,care=s?.phase==='care'?s.kind:null;
   if(care==='rest'){
-   const goal=V(5.65,.022,3.18);
-   if(this.chibiMove(goal,dt,3.9)){this.chibiLook(V(4.55,.02,3.57),dt);this.chibiPose(now,'sleep');}else this.chibiPose(now,'run');return;
+   const goal=V(2.95,.022,4.30);
+   if(this.chibiMove(goal,dt,3.9,4.30)){this.chibiLook(V(4.55,.02,3.57),dt);this.chibiPose(now,'sleep');}else this.chibiPose(now,'run');return;
   }
   if(care==='book'||care==='feed'){
    // Sit/stand next to the baby, not on its feet. Face the book or the individual's bowl.

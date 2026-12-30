@@ -1,3 +1,4 @@
+import {NAP_TIMING,makeDreamEvents} from './nap-timing.mjs?v=55';
 // Code-native, individually articulated 2D puppet redrawn from the author's
 // original baby and lighthouse illustrations, and the fabric dog drawings.
 // No props are part of the body artwork.
@@ -103,11 +104,15 @@ export function installRigs(){
  $('dogHome').setAttribute('transform','translate(550 366) scale(.85)');$('lampHit').setAttribute('transform','translate(174 396)');$('walkingDog').setAttribute('transform','translate(230 338)');
 }
 export function setDog(id,name){let el=$(id);let golden=name==='ラプンツェル';el.classList.toggle('golden',golden);let palette=golden?['#dcb37a','#aa8052','#ca985c','#f0d2a2','#77999b']:['#676762','#494946','#55534f','#8d8780','#b47b73'];['coat','shade','ear','light','collar'].forEach((x,i)=>el.style.setProperty('--dog-'+x,palette[i]));}
-let timer;
+let timer,dreamTimers=[];
 export function actionRig(which='idle'){
  const baby=$('babyRig'),lamp=$('lampRig');
  for(let el of [baby,lamp])el.dataset.pose=which;
- clearTimeout(timer);
- timer=setTimeout(()=>{baby.dataset.pose='idle';lamp.dataset.pose='idle'},which==='rest'?4300:which==='feed'?3000:2200);
+ clearTimeout(timer);dreamTimers.forEach(clearTimeout);dreamTimers=[];baby.classList.remove('napDreamMurmur','napDreamRoll');
+ if(which==='rest')for(const e of makeDreamEvents()){
+  const c=e.type==='roll'?'napDreamRoll':'napDreamMurmur';
+  dreamTimers.push(setTimeout(()=>{baby.style.setProperty('--dream-sign',e.sign);baby.style.setProperty('--dream-time',e.duration+'ms');baby.classList.add(c);},e.at),setTimeout(()=>baby.classList.remove(c),e.at+e.duration));
+ }
+ timer=setTimeout(()=>{baby.dataset.pose='idle';lamp.dataset.pose='idle'},which==='rest'?NAP_TIMING.total:which==='feed'?3000:2200);
 }
 export function petLamp(){const l=$('lampRig');l.classList.remove('petLamp');void l.getBoundingClientRect();l.classList.add('petLamp');setTimeout(()=>l.classList.remove('petLamp'),1550)}

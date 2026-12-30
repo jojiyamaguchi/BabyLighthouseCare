@@ -27,8 +27,8 @@ export const CHARACTER_EN={
  baby:{name:'Lighthouse Baby',description:'A mysterious baby found at the foot of a lighthouse and dearly loved by the townspeople. The baby seems to believe that one day it will grow into a magnificent lighthouse.'},
  lamp:{name:'Mr. Lighthouse',description:'A lighthouse fairy. The only one who knows Lighthouse Baby’s true identity, a dear friend who understands the baby and loves looking after it.'},
  alf:{name:'Alf',description:'An elderly Labrador Retriever and retired guide dog. His favorite part of retirement is taking Lighthouse Baby for walks.'},
- rapunzel:{name:'Rapunzel',description:'A lady Labrador Retriever and retired guide dog. She loves seeing the treasures that Lighthouse Baby brings home.'},
- chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A lighthouse fairy who lives in a little lighthouse by the sea. Chibby and Lighthouse Baby are the best of friends.'}
+ rapunzel:{name:'Rapunzel',description:'A lady Labrador Retriever and retired guide dog. She loves hunting for treasures with Lighthouse Baby. Alf usually gets there first, so it is rare for her to take Lighthouse Baby on a walk.'},
+ chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A lighthouse fairy who lives in a little lighthouse by the sea. When Chibby is around, Lighthouse Baby wants to do all sorts of things together.'}
 };
 export const TREASURE_EN={
  spatula:'Wooden spatula',ceramic_chick:'Wooden chick',cream_shard:'Star-patterned pottery shard',milkbead:'Milky-white bead',tinyvase:'Pale pink bud vase',
@@ -66,8 +66,8 @@ export const STATIC_EN={
  '海辺の町の小さなお部屋':'A little room in a seaside town',
  '3Dのお部屋。赤ちゃんをなでたり、犬に触れたりできます。':'A 3D room. Pet the baby or the dogs.',
  'お部屋の準備をしています…':'Getting the room ready…','カメラの距離を切り替える':'Change camera distance','お部屋全体':'Whole room','赤ちゃんの近く':'Close up',
- 'おせわ':'Care','チビを呼ぶ':'Call Chibby','ごはん':'Feed','あそぶ':'Play','ねんね':'Nap','えほん':'Storytime','お掃除':'Clean','おふろ':'Bath','おさんぽ':'Walk','たからもの':'Treasure',
- 'キャラ図鑑':'Characters','たからもの図鑑':'Treasure Book','設定':'Settings','自動保存':'Autosaved',
+ 'おせわ':'Care','チビをよぶ':'Call Chibby','ごはん':'Feed','あそぶ':'Play','ねんね':'Nap','えほん':'Storytime','おそうじ':'Clean','おふろ':'Bath','おさんぽ':'Walk','たからもの':'Treasure',
+ 'キャラ図鑑':'Characters','たからもの図鑑':'Treasure Book','設定':'Settings','オルゴールの音楽':'Music box BGM','自動保存':'Autosaved',
  '出会った仲間の記録':'Friends we’ve met','とじる':'Close','出会った仲間':'Friends met','おさんぽの記録':'Memories from our walks','種類発見':'Treasures found',
  '性格によって、見つけるたからものが変わるよ。いろいろな性格に育てて、空白を埋めてみよう。':'The treasures you find depend on the baby’s personality. Nurture different personalities and fill your Treasure Book.',
  'ふつう':'Common','めずらしい':'Rare','すごくめずらしい':'Very rare','今の性格を見る':'Current personality',
@@ -75,10 +75,10 @@ export const STATIC_EN={
  '2D互換版 · 赤ちゃんの要求は実時間で変化します。':'2D mode · The baby’s needs change in real time.',
  'はじめから':'Start over','赤ちゃんの質感':'Baby texture','ふんわり高画質':'Soft & fluffy','赤ちゃんの布の質感と短い産毛を表示':'Show soft fabric and fine fuzz',
  '軽量':'Lightweight','もとのシンプルな質感で表示':'Use the original simple texture',
- '赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらお掃除してあげよう。':'Watch the baby closely. It gets hungry, wants to play, and grows sleepy. You can gently pet it, too. If it goes a day without a bath, it gets a little stinky. After meals it uses the toilet pad, so clean up when the pad gets dirty.',
+ '赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらおそうじしてあげよう。':'Watch the baby closely. It gets hungry, wants to play, and grows sleepy. You can gently pet it, too. If it goes a day without a bath, it gets a little stinky. After meals it uses the toilet pad, so clean up when the pad gets dirty.',
  '時計は端末の現在時刻です。赤ちゃんの要求は実時間で変化します。画面を閉じている間も赤ちゃんはお世話を待っています。赤ちゃんが何かを求めるタイミングとお世話の仕方によって、少しずつ性格が変わります。':'The clock shows your local time. The baby’s needs change in real time, even when the game is closed. Its personality gradually changes depending on how and when you care for it.',
  'おさんぽでは性格によって違うたからものを見つけます。図鑑を埋めてみよう。進捗はこのブラウザに自動保存されます。':'The baby finds different treasures on walks depending on its personality. Try to fill your collection. Your progress is saved automatically in this browser.',
- 'チビを呼ぶと3分間遊びに来ます。チビが帰ってから5分経つと、また呼べます。':'Call Chibby to play for three minutes. You can call again five minutes after Chibby goes home.',
+ '赤ちゃんの要求がなくなって15秒経つと、チビをよべます。チビは3分間遊びに来ます。チビが帰ってから5分経つと、またよべます。':'When the baby has no requests for 15 seconds, you can call Chibby to play for three minutes. You can call again five minutes after Chibby goes home.',
  'わかった':'Got it!','3D版へ':'3D mode','灯台の赤ちゃんと灯台さんの部屋':'Lighthouse Baby and Mr. Lighthouse’s room',
  '灯台の赤ちゃんをヨシヨシ':'Pet Lighthouse Baby','灯台さんをヨシヨシ':'Pet Mr. Lighthouse','ぐー':'Grrr…'
 };
