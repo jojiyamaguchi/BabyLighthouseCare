@@ -1,10 +1,10 @@
-import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=79';
-import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=79';
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=79';
+import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=80';
+import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=80';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=80';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=79';
+import {ITEMS,RARITIES} from './treasures.mjs?v=80';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
@@ -208,4 +208,4 @@ export const BATH_INTERVAL_MS=24*60*60*1000;
 export function bathDue(s,now=Date.now()){return now-(s.lastBathAt||s.startedAt||now)>=BATH_INTERVAL_MS;}
 export function finishBath(s,now=Date.now()){s.lastBathAt=now;countCare(s);recordNature(s,{kind:'bath',min:s.min,timing:'hygiene',demand:null},now);}
 
-export function treasureToShow(s,rng=Math.random){const list=ITEMS.filter(i=>i[3]===s.nature&&Number(s.bag[i[0]])>0);return list.length?list[Math.min(list.length-1,Math.max(0,Math.floor(rng()*list.length)))]:null;}
+export function treasureToShow(s,rng=Math.random){const list=ITEMS.filter(i=>Number(s.bag[i[0]])>0);return list.length?list[Math.min(list.length-1,Math.max(0,Math.floor(rng()*list.length)))]:null;}
