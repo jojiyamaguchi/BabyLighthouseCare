@@ -77,8 +77,6 @@ export const STATIC_EN={
  '出会った仲間の記録':'Friends we’ve met','とじる':'Close','出会った仲間':'Friends met','おさんぽの記録':'Memories from our walks','種類発見':'Treasures found',
  '性格によって、見つけるたからものが変わるよ。いろいろな性格に育てて、空白を埋めてみよう。':'The treasures you find depend on the baby’s personality. Nurture different personalities and fill your Treasure Book.',
  'ふつう':'Common','めずらしい':'Rare','すごくめずらしい':'Very rare','今の性格を見る':'Current personality','こうかん':'Exchange','チケット':'Tickets','灯台さんのおみせ':'Mr. Lighthouse’s exchange',
- '3D試作版 · 赤ちゃんの要求は実時間で変化します。':'3D prototype · The baby’s needs change in real time.',
- '2D互換版 · 赤ちゃんの要求は実時間で変化します。':'2D mode · The baby’s needs change in real time.',
  'はじめから':'Start over','赤ちゃんの質感':'Baby texture','ふんわり高画質':'Soft & fluffy','赤ちゃんの布の質感と短い産毛を表示':'Show soft fabric and fine fuzz',
  '軽量':'Lightweight','もとのシンプルな質感で表示':'Use the original simple texture',
  '赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらおそうじしてあげよう。':'Watch the baby closely. It gets hungry, wants to play, and grows sleepy. You can gently pet it, too. If it goes a day without a bath, it gets a little stinky. After meals it uses the toilet pad, so clean up when the pad gets dirty.',

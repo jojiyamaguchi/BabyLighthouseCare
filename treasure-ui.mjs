@@ -1,6 +1,6 @@
-import {exchangeable,ticketCount} from './tickets.mjs?v=80';
-import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=80';
-import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=80';
+import {exchangeable,ticketCount} from './tickets.mjs?v=84';
+import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=84';
+import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=84';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 let lastSignature='';
