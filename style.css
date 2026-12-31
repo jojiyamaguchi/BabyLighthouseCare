@@ -299,8 +299,63 @@ body.titlePending>.startScreen{min-height:100svh;display:grid;place-items:center
 .startBrand{font-size:clamp(.8rem,3.5vw,1rem);letter-spacing:.1em;color:#967654}
 .startCard h1{font-size:clamp(1.5rem,5.8vw,2.35rem);line-height:1.35;margin:0;letter-spacing:.045em;font-weight:700;text-wrap:balance}
 .startArt{display:block;width:min(100%,470px);height:auto;max-height:36svh;object-fit:contain;mix-blend-mode:multiply}
+.startSaveNote{font-size:clamp(.875rem,3vw,.96rem);line-height:1.65;color:#78583f;max-width:100%;margin:0 4px;text-wrap:pretty}
 .startPlay{width:min(100%,236px);min-height:58px;border:1px solid #ad7951;border-radius:999px;background:#c58e60;color:#fffdf7;font-size:1.25rem;font-weight:700;letter-spacing:.12em;box-shadow:0 5px 0 #9e6845;transition:transform .12s,box-shadow .12s}
 .startPlay:active{transform:translateY(3px);box-shadow:0 2px 0 #9e6845}
 .startLang{display:inline-flex;align-items:center;gap:8px;margin-top:5px;color:#967654;font-size:.9rem}
 .startLang select{font:inherit;color:#684c38;padding:8px 12px;border:1px solid #d9c5a8;border-radius:9px;background:#fffaf0;min-height:40px}
 @media(max-height:540px) and (orientation:landscape){.startCard{gap:7px;padding:12px}.startArt{max-height:26svh}.startPlay{min-height:44px}}
+
+/* Compact game layout: the room and all eight care controls come first. */
+.book{padding-top:max(8px,env(safe-area-inset-top))}
+.ribbon{margin:0 0 9px;padding:8px 12px;min-height:48px}
+#gameTitle{margin:0;font-size:clamp(1.05rem,3.1vw,1.5rem);font-weight:700;letter-spacing:.035em;line-height:1.2;min-width:0}
+.ribbon .nature{flex:0 1 54%;gap:1px;min-width:0}
+.ribbon .nature b{font-size:clamp(.75rem,2.5vw,1rem);overflow-wrap:anywhere}
+.gameFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e3d1b6}
+.brandFooter{font-size:.8rem;color:#967654;letter-spacing:.06em}
+.footerTools,.gameFooter .languageControls{display:flex;align-items:center;justify-content:flex-end;flex-direction:row;flex-wrap:wrap;gap:6px}
+.gameFooter .languageControls select,.gameFooter .languageControls button{min-height:40px;font-size:.83rem;padding:7px 9px}
+.gameFooter a{text-decoration:none}
+.care{margin-top:12px}
+.careHeading{min-height:34px;margin-bottom:7px}
+@media(max-width:580px){
+ .book{padding: max(8px,env(safe-area-inset-top)) 10px max(15px,env(safe-area-inset-bottom))}
+ .ribbon{padding:7px 9px;min-height:49px;gap:6px;margin-bottom:8px}
+ #gameTitle{font-size:clamp(1rem,4.4vw,1.25rem);letter-spacing:0}
+ .ribbon .nature b{font-size:clamp(.72rem,3vw,.9rem)}
+ .stage3d{height:clamp(200px,min(53svh,calc(100svh - 246px)),500px)}
+ .scene svg#world{max-height:clamp(200px,min(53svh,calc(100svh - 246px)),500px);object-fit:contain}
+ .care{margin-top:10px}
+ .careHeading{min-height:34px;margin-bottom:6px}
+ .actions{gap:6px}
+ .actions button{min-height:58px;padding:5px 2px}
+ .gameFooter{justify-content:center;gap:8px}
+ .gameFooter .footerTools{justify-content:center;width:100%}
+}
+@media(max-height:600px) and (max-width:580px){
+ .actions button{min-height:52px}
+ .careHeading{min-height:32px}
+ .careHeading .small{min-height:32px;padding:5px 8px}
+ .stage3d,.scene svg#world{max-height:clamp(180px,calc(100svh - 228px),340px)}
+}
+html[data-lang=en] #gameTitle{font-size:clamp(.95rem,3.6vw,1.4rem)}
+
+/* Reserve the first screen for the full care menu and the collection books. */
+.stage3d{max-height:var(--room-fit-max,none)}
+.scene svg#world{max-height:var(--room-fit-max,none)}
+.gameFooter #saveNote{display:block;margin-top:4px;color:#9c8565;font-size:.73rem;letter-spacing:0}
+@media(max-width:580px){
+ .stage3d{max-height:var(--room-fit-max,clamp(160px,calc(100svh - 330px),500px))}
+ .scene svg#world{max-height:min(var(--room-fit-max,clamp(160px,calc(100svh - 330px),500px)),53svh)}
+ .bottomActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px;margin-top:9px;align-items:stretch}
+ .bottomActions .small,.bottomActions #characterButton,.bottomActions #treasureButton{min-width:0;min-height:44px;white-space:normal;line-height:1.25;font-size:.82rem;padding:6px 5px;overflow-wrap:anywhere}
+ .bottomActions .small b{white-space:nowrap}
+ html[data-lang=en] .bottomActions .small{font-size:.76rem;padding:6px 4px}
+}
+
+.guestExit{animation:guestExit 1.8s ease-in forwards}@keyframes guestExit{to{opacity:0;translate:-130px 4px}}
+
+.guestChatLamp .lampRoot{animation:guestChatNod 2.7s ease-in-out infinite}.guestChatLamp .lampArmL{animation:lampWave .8s ease-in-out infinite}.guestChatFriend image{transform-box:fill-box;transform-origin:center bottom;animation:guestChatNod 2.2s .8s ease-in-out infinite}@keyframes guestChatNod{0%,75%,100%{transform:rotate(0)}10%,40%{transform:rotate(4deg)}25%{transform:rotate(-2deg)}}
+
+.bradleyWalker{animation:bradleySteps .27s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}@keyframes bradleySteps{to{transform:translateY(-7px) rotate(3deg)}}

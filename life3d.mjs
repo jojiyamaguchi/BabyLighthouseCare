@@ -1,6 +1,6 @@
-import {NAP_TIMING,makeDreamEvents} from './nap-timing.mjs?v=57';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=73';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=57';
+import {needStage} from './state.mjs?v=73';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -166,7 +166,7 @@ export const LivingMethods={
   if(d>.065){const speed=intent==='window'?.86:intent==='sleepWander'?.63:.85;const step=Math.min(d,speed*dt);this.babyBase.addScaledVector(delta,step/d);this.babyYaw=turn(this.babyYaw,Math.atan2(delta.x,delta.z),Math.min(1,dt*7));this.walkingBaby=true;}
   else if(intent==='happy')this.faceCamera(dt);
   else if(intent==='hold'&&this.service&&['feed','play'].includes(this.service.kind))this.faceCamera(dt);
-  else if(intent==='hold'&&this.service?.kind==='book'&&this.service.phase==='care'){const l=this.lamp.group.position;this.babyYaw=turn(this.babyYaw,Math.atan2(l.x-this.babyBase.x,l.z-this.babyBase.z),Math.min(1,dt*8));this.seated=true;}
+  else if(intent==='hold'&&this.service?.kind==='book'&&this.service.phase==='care'){const l=(this.service?.guest?this.guest:this.lamp).group.position;this.babyYaw=turn(this.babyYaw,Math.atan2(l.x-this.babyBase.x,l.z-this.babyBase.z),Math.min(1,dt*8));this.seated=true;}
   else if(intent==='toilet')this.faceCamera(dt);
   else if(intent==='bookShelf'||intent==='bookWander'){this.babyYaw=turn(this.babyYaw,-Math.PI/2,Math.min(1,dt*6));if(intent==='bookShelf'){this.bookReaching=book===2;this.crying=book===3;}}
   else if(intent==='window')this.babyYaw=turn(this.babyYaw,Math.PI,Math.min(1,dt*5));
@@ -179,9 +179,11 @@ export const LivingMethods={
  beginService(kind,now=performance.now()){
   if(!this.livingReady)this.initLiving();if(this.service||this.mode==='walk'||this.toiletDoing)return false;
   this.detachWaitingBaby();this.pose='idle';this.poseStart=now;this.poseDuration=0;
-  const spot=this.babyBase.clone();this.service={kind,phase:'rise',at:now,babySpot:spot,route:[]};this.goalKey='';
+  const wasStanding=this.interruptGuestChat?.()||false;
+  const spot=this.babyBase.clone();this.service={kind,phase:wasStanding?'fetch':'rise',at:now,babySpot:spot,route:[]};this.goalKey='';
   const gate=V(2.95,.045,.7);
   this.service.route=kind==='book'?[CHAIR_APPROACH.clone(),gate,V(-2.6,.045,.8),V(-4.4,.045,-1.05),BOOK_PICK.clone()]:kind==='play'?[CHAIR_APPROACH.clone(),gate,V(-2.7,.045,1.65),V(BALL.x+.45,.045,BALL.z-.35)]:[CHAIR_APPROACH.clone(),gate,V(6.8,.045,1.0),EXIT.clone()];
+  if(wasStanding)this.service.route.shift();
   this.lamp.group.visible=true;return true;
  },
  moveLamp(route,dt){
@@ -194,14 +196,15 @@ export const LivingMethods={
   const b=s.kind==='rest'?BED:s.kind==='clean'?TOILET:s.babySpot;
   // Approach from the open aisle side, never through the cushion or toy basket.
   const delivery=V(b.x+(b.x<0?.95:-.95),.045,b.z+.4);
-  if(s.kind==='rest')delivery.set(3.13,.045,3.35);
+  if(s.kind==='rest')delivery.set(2.93,.045,3.24);
   if(s.kind==='clean')delivery.set(-3.04,.045,-3.40);
   delivery.x=clamp(delivery.x,-4.9,5.1);delivery.z=clamp(delivery.z,-3.45,3.65);
   s.delivery=delivery;
   return s.kind==='book'?[V(-4.4,.045,-1.05),delivery]:s.kind==='play'?[V(-2.65,.045,1.55),delivery]:[V(6.8,.045,1.0),V(2.95,.045,.7),delivery];
  },
  updateService(now,dt){
-  const s=this.service, lamp=this.lamp;if(!s){
+  const s=this.service, lamp=this.lamp;if(s?.guest){this.updateGuestService(now,dt);return;}if(!s){
+   if(this.updateIdleGuestChat?.(now,dt))return;
    const u=clamp((now-this.poseStart)/Math.max(1,this.poseDuration),0,1);
    lamp.group.position.copy(lamp.home);lamp.group.rotation.y=lamp.yaw;lamp.group.visible=true;
    this.lampSitPose(1);
@@ -226,13 +229,21 @@ export const LivingMethods={
   }else if(s.phase==='outside'&&now-s.at>420){
    this.carried[s.kind].visible=true;lamp.group.visible=true;s.phase='deliver';s.route=this.deliveryRoute(s);
   }else if(s.phase==='deliver'&&this.moveLamp(s.route,dt)){
-   if(s.kind==='rest'&&dist(this.babyBase,BED)>.20){this.setClip(lamp,'Idle');return;}
+   if(s.kind==='rest'&&dist(this.babyBase,BED)>.20){
+    const b=this.babyBase,p=lamp.group.position;lamp.group.rotation.y=turn(lamp.group.rotation.y,Math.atan2(b.x-p.x,b.z-p.z),Math.min(1,dt*12));
+    this.setClip(lamp,'Idle');return;
+   }
    s.phase='care';s.at=now;this.carried[s.kind].visible=false;
    this.pose=s.kind;this.poseStart=now;this.poseDuration={feed:3200,play:3000,rest:NAP_TIMING.total,clean:2000,book:6200}[s.kind];
-   if(s.kind==='rest')s.napDreams=makeDreamEvents();
+   if(s.kind==='rest'){s.napDreams=makeDreamEvents();s.napRetreatFrom=lamp.group.position.clone();}
    const look=s.kind==='clean'?TOILET:this.babyBase;lamp.group.rotation.y=Math.atan2(look.x-lamp.group.position.x,look.z-lamp.group.position.z);
    this.setClip(lamp,'Idle');
    if(s.kind==='book')this.readBook.visible=true;
+  }else if(s.phase==='care'&&s.kind==='rest'&&now-s.at<this.poseDuration){
+   const f=napRetreatProgress(now-s.at);
+   if(s.napRetreatFrom){lamp.group.position.copy(s.napRetreatFrom).lerp(V(NAP_WATCH_POINT.x,.045,NAP_WATCH_POINT.z),f);}
+   const b=this.babyBase;lamp.group.rotation.y=Math.atan2(b.x-lamp.group.position.x,b.z-lamp.group.position.z);
+   this.setClip(lamp,f>0&&f<1?'Walk':'Idle',.12);
   }else if(s.phase==='care'&&s.kind==='book'&&now-s.at<this.poseDuration){
    const p=(now-s.at)/this.poseDuration;this.readBook.rotation.x=-.25+.06*Math.sin(p*8*Math.PI);
    if(this.readBook.userData.page)this.readBook.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(p*6*Math.PI))*.8;
@@ -263,10 +274,10 @@ export const LivingMethods={
   }
   for(const [k,prop] of Object.entries(this.carried))if(prop.visible){prop.position.y=.69+.07*Math.sin(this.time*14);prop.position.z=.27;}
  },
- act(kind){
+ act(kind,helper=null){
   if(!this.active||this.mode==='walk')return;
   if(kind==='bath'){this.beginBath();return;}
-  if(['feed','play','rest','clean','book'].includes(kind)){this.beginService(kind);return;}
+  if(['feed','play','rest','clean','book'].includes(kind)){if(helper&&this.beginGuestService?.(kind,helper))return;this.beginService(kind);return;}
   if(this.service)return;
   this.pose=kind;this.poseStart=performance.now();this.poseDuration={pet:1800,lamp:1550,noWalk:1500,idle:0}[kind]||1300;
   if(kind==='idle'){this.goalKey='';this.babyBase?.copy(this.baby.home);this.lamp.group.position.copy(this.lamp.home);}
@@ -297,7 +308,7 @@ export const LivingMethods={
   if(this.toiletDue&&this.baby.group.parent!==this.home)this.detachWaitingBaby();
   this.moveBaby(now,dt);this.updateToilet(now);const {stage,dog}=this.updateRequestDog(now);
   if(this.baby.group.parent!==this.home&&(stage!==3||this.service))this.detachWaitingBaby();
-  this.updateService(now,dt);const riding=this.baby.group.parent!==this.home;this.updateBaby(now,riding);this.updateWaitingRide(now,stage,dog);this.updateChibiHome?.(now,dt);this.updateBathSmell?.(now);
+  this.updateService(now,dt);const riding=this.baby.group.parent!==this.home;this.updateBaby(now,riding);this.updateWaitingRide(now,stage,dog);this.updateChibiHome?.(now,dt);this.updateGuestHome?.(now,dt);this.updateBathSmell?.(now);
   // Tear drops spring from both eyes and drift onto the cushion, not a permanent prop.
   if(this.tearGroup){this.tearGroup.visible=!!this.crying&&!riding;
    if(this.tearGroup.visible)for(let i=0;i<this.tears.length;i++){let d=this.tears[i],f=(this.time*1.9+d.userData.phase)%1,side=i%2?-1:1;d.position.set(side*(.32+.22*f),1.46-.47*f+.14*Math.sin(Math.PI*f),.48+.18*f);d.visible=f<.86;d.scale.set(.62*(1-f*.3),1.3*(1-f*.4),.7);}

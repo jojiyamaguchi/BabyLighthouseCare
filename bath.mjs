@@ -27,7 +27,7 @@ export const BathMethods={
  },
  beginBath(now=performance.now()){
   if(!this.active||this.mode!=='home'||this.service||this.bath||this.toiletDoing||this.chibiLeaving)return false;
-  this.initBath();this.detachWaitingBaby();this.bath={phase:'rise',at:now,route:[APPROACH.clone(),GATE.clone(),V(6.8,.045,1.05),EXIT.clone()],withChibi:!!this.chibiPresent,washed:false};
+  this.initBath();this.detachWaitingBaby();const standing=this.interruptGuestChat?.()||false;this.bath={phase:standing?'fetch':'rise',at:now,route:[...(standing?[]:[APPROACH.clone()]),GATE.clone(),V(6.8,.045,1.05),EXIT.clone()],withChibi:!!this.chibiPresent,washed:false};
   this.pose='idle';this.poseDuration=0;this.happyUntil=0;this.happyFaceUntil=0;this.goalKey='';this.bathTub.visible=false;this.bathBubbles.visible=false;this.bathSponge.visible=false;return true;
  },
  bathPhase(name,now){this.bath.phase=name;this.bath.at=now;},

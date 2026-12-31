@@ -1,7 +1,8 @@
-import {NAP_TIMING} from './nap-timing.mjs?v=57';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=57';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=57';
-import {needStage} from './state.mjs?v=57';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=73';
+import {NAP_TIMING} from './nap-timing.mjs?v=73';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=73';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=73';
+import {needStage} from './state.mjs?v=73';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -24,12 +25,12 @@ export class LegacyCareScene{
   }
  }
  setBathDue(due){this.smell?.classList.toggle('hidden',!due||this.pose==='bath'&&this.bathWashed);}
- setNeeds(needs,dog){this.needs=needs;this.dog=dog;if(this.mode==='walk')return;if(this.toiletDoing||['bath','showTreasure'].includes(this.pose)&&performance.now()<this.until)return;const stage=needStage(needs.walk||0),active=performance.now()<this.until&&['feed','play','rest','book'].includes(this.pose),ride=stage===3&&!active;const dh=$('dogHome');dh.classList.toggle('hidden',stage===0);for(let [i,c] of ['needSleep','needStand','needCarry'].entries())dh.classList.toggle(c,stage===i+1);
+ setNeeds(needs,dog,bradley=this.bradleyRapunzel||false){this.needs=needs;this.dog=dog;this.bradleyRapunzel=bradley;if(this.mode==='walk')return;if(this.toiletDoing||['bath','showTreasure'].includes(this.pose)&&performance.now()<this.until)return;const need=needStage(needs.walk||0),stage=bradley?Math.max(2,need):need,active=performance.now()<this.until&&['feed','play','rest','book','noWalk'].includes(this.pose),ride=need===3&&!active;const dh=$('dogHome');dh.classList.toggle('hidden',stage===0);for(let [i,c] of ['needSleep','needStand','needCarry'].entries())dh.classList.toggle(c,stage===i+1);
   dh.setAttribute('transform',stage===1?(dog==='アルフ'?'translate(60 420) scale(.72)':'translate(555 420) scale(.72)'):'translate(505 390) scale(.76)');
   if(this.lastStage!==stage){$('homeDog').innerHTML=stage===1?this.sitting:this.standing;this.lastStage=stage}
   setDog('homeDog',dog);if(stage>0)this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');this.rider.classList.toggle('hidden',!ride);$('babyHit').classList.toggle('hidden',ride);
  const baby=$('babyHit'),sleep=needStage(needs.rest||0),play=needStage(needs.play||0),book=needStage(needs.book||0),wantsBook=book>0&&(needs.book||0)>=Math.max(needs.rest||0,needs.play||0,needs.walk||0);
- let pos='translate(294 284)';if(this.pose==='rest'&&active)pos='translate(640 330) scale(.79)';else if(!active&&sleep&&needs.rest>=Math.max(needs.play||0,needs.walk||0))pos=sleep===1?'translate(585 315) scale(.84)':'translate(640 330) scale(.79)';else if(!active&&wantsBook)pos=book===1?'translate(110 320) scale(.79)':'translate(36 272) scale(.79)';else if(!active&&stage>0)pos='translate(330 160) scale(.79)';else if(!active&&play)pos='translate(122 380) scale(.79)';
+ let pos='translate(294 284)';if(this.pose==='rest'&&active)pos='translate(640 330) scale(.79)';else if(!active&&sleep&&needs.rest>=Math.max(needs.play||0,needs.walk||0))pos=sleep===1?'translate(585 315) scale(.84)':'translate(640 330) scale(.79)';else if(!active&&wantsBook)pos=book===1?'translate(110 320) scale(.79)':'translate(36 272) scale(.79)';else if(!active&&need>0)pos='translate(330 160) scale(.79)';else if(!active&&play)pos='translate(122 380) scale(.79)';
  baby.setAttribute('transform',pos);baby.classList.toggle('crying',(sleep===3||wantsBook&&book===3)&&!active);baby.classList.toggle('bookReach',wantsBook&&book===2&&!active);this.hooks.onFrame?.()}
  celebrate(){const baby=$('babyHit');baby.classList.add('happyMouth');clearTimeout(this.smileTimer);this.smileTimer=setTimeout(()=>baby.classList.remove('happyMouth'),15000);}
  async showTreasure(item){
@@ -46,8 +47,17 @@ export class LegacyCareScene{
   setTimeout(()=>{show.remove();baby.setAttribute('transform','translate(294 284)');this.pose='idle';this.hooks.onCareComplete?.('showTreasure');},item?3400+SHOW_TIMING.talk+SHOW_TIMING.proud+3300:5800);
   return true;
  }
+ setGuestVisit(status){
+  const g=$('guest');if(!g)return;
+  if(status.phase==='away'){if(this.guestId&&!this.guestLeaving&&performance.now()>=this.until){this.guestLeaving=performance.now();g.classList.add('guestExit');g.classList.remove('guestChatFriend');$('lampHit').classList.remove('guestChatLamp');$('lampHit').setAttribute('transform','translate(690 369)');setTimeout(()=>{if(this.guestLeaving){g.classList.add('hidden');g.classList.remove('guestExit');this.guestId=null;this.guestLeaving=0;}},1800);}return;}
+  if(this.guestId!==status.id){this.guestId=status.id;this.guestLeaving=0;g.classList.remove('guestExit');const h=status.id==='amedee'?112:status.id==='ishikari'?99:96,w=h*.85;g.innerHTML='<image x="'+(-w/2)+'" y="'+(103-h)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet" href="characters/'+status.id+'.png"/>';g.setAttribute('transform','translate(675 335)');}
+  if(status.elapsed>=1300)g.classList.remove('hidden');
+  if(status.phase==='visiting'&&this.mode==='home'&&performance.now()>=this.until){$('lampHit').setAttribute('transform','translate(740 345)');$('lampHit').classList.add('guestChatLamp');g.classList.add('guestChatFriend');}
+
+ }
+ guestVisible(){return !!this.guestId&&!$('guest')?.classList.contains('hidden')}
  setView(){} 
- act(kind){if(kind==='bath'){
+ act(kind,helper=null){$('lampHit')?.classList.remove('guestChatLamp');$('guest')?.classList.remove('guestChatFriend');if(kind==='bath'){
   this.pose='bath';this.until=performance.now()+11500;this.bathWashed=false;
   const baby=$('babyHit'),lamp=$('lampHit'),foam=this.bathFront.querySelector('.legacyFoam');
   this.rider.classList.add('hidden');baby.classList.remove('hidden','crying','bookReach');$('dogHome').classList.add('hidden');
@@ -66,13 +76,14 @@ export class LegacyCareScene{
   setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');this.hooks.onCareComplete?.('clean');},2500);return;
  }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:NAP_TIMING.total+1700,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
  if(kind==='lamp')petLamp();else if(['feed','play','rest','book'].includes(kind)){
-  const lamp=$('lampHit');lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':'translate(920 375)');
-  setTimeout(()=>{lamp.setAttribute('transform','translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);
-  setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');$('legacyReadBook')?.classList.add('hidden');this.hooks.onCareComplete?.(kind)},this.until-performance.now());
+  const lamp=helper&&this.guestId===helper?$('guest'):$('lampHit'),isGuest=lamp.id==='guest';lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':'translate(920 375)');
+  setTimeout(()=>{lamp.setAttribute('transform',isGuest?'translate(515 352)':'translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);
+  if(kind==='rest')setTimeout(()=>{if(this.pose==='rest'){lamp.setAttribute('transform',isGuest?'translate(455 344)':'translate(475 393)');}},2850);
+  setTimeout(()=>{lamp.setAttribute('transform',isGuest?'translate(675 335)':'translate(690 369)');$('legacyReadBook')?.classList.add('hidden');this.hooks.onCareComplete?.(kind)},this.until-performance.now());
  }else actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)
  }
- startWalk(dog){this.mode='walk';$('inside').classList.add('hidden');$('outside').classList.remove('hidden');setDog('walkDog',dog);this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');const wd=$('walkingDog');wd.classList.remove('walking');void wd.getBoundingClientRect();wd.classList.add('walking','roundTrip');$('riderRig').classList.add('outbound');clearTimeout(this.walkTimer);this.walkTimer=setTimeout(()=>$('riderRig').classList.remove('outbound'),8800);}
- endWalk(){this.mode='home';clearTimeout(this.walkTimer);$('riderRig').classList.remove('outbound');$('walkingDog').classList.remove('roundTrip');$('inside').classList.remove('hidden');$('outside').classList.add('hidden');this.act('pet');}
+ startWalk(dog,withBradley=false){this.mode='walk';$('inside').classList.add('hidden');$('outside').classList.remove('hidden');setDog('walkDog',dog);this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');const wd=$('walkingDog');if(withBradley){const img=document.createElementNS('http://www.w3.org/2000/svg','image');img.setAttribute('href','characters/bradley.png');img.setAttribute('id','bradleyWalker');img.setAttribute('x','-60');img.setAttribute('y','122');img.setAttribute('width','106');img.setAttribute('height','106');img.setAttribute('class','bradleyWalker');wd.append(img);}wd.classList.remove('walking');void wd.getBoundingClientRect();wd.classList.add('walking','roundTrip');$('riderRig').classList.add('outbound');clearTimeout(this.walkTimer);this.walkTimer=setTimeout(()=>$('riderRig').classList.remove('outbound'),8800);}
+ endWalk(){$('bradleyWalker')?.remove();this.mode='home';clearTimeout(this.walkTimer);$('riderRig').classList.remove('outbound');$('walkingDog').classList.remove('roundTrip');$('inside').classList.remove('hidden');$('outside').classList.add('hidden');this.act('pet');}
  screenPoint(name){const q=name==='baby'?($('babyHit').classList.contains('hidden')?this.rider:$('babyHit')):name==='lamp'?$('lampHit'):$('dogHome');if(!q)return null;let r=q.getBoundingClientRect(),s=$('scene').getBoundingClientRect();return{x:r.left-s.left+r.width*.5,y:r.top-s.top+r.height*.36};}
  needPoint(k){const p=this.screenPoint('baby');if(!p)return null;let d=({food:[0,67],rest:[-24,-12],play:[30,-4],pet:[22,24]})[k]||[0,0];return{x:p.x+d[0],y:p.y+d[1]}}
 }

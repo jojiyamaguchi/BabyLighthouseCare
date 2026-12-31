@@ -28,7 +28,11 @@ export const CHARACTER_EN={
  lamp:{name:'Mr. Lighthouse',description:'A lighthouse fairy. The only one who knows Lighthouse Baby’s true identity, a dear friend who understands the baby and loves looking after it.'},
  alf:{name:'Alf',description:'An elderly Labrador Retriever and retired guide dog. His favorite part of retirement is taking Lighthouse Baby for walks.'},
  rapunzel:{name:'Rapunzel',description:'A lady Labrador Retriever and retired guide dog. She loves hunting for treasures with Lighthouse Baby. Alf usually gets there first, so it is rare for her to take Lighthouse Baby on a walk.'},
- chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A lighthouse fairy who lives in a little lighthouse by the sea. When Chibby is around, Lighthouse Baby wants to do all sorts of things together.'}
+ chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A fairy from a little lighthouse by the sea in the UK. When Chibby is around, Lighthouse Baby wants to do all sorts of things together.'},
+ amedee:{name:'Amédée',description:'A lighthouse fairy from New Caledonia. The lighthouse fairies’ big sister. She is wonderful at reading picture books aloud, and the baby seems to want to listen forever.'},
+ ishikari:{name:'Ishikari',description:'A lighthouse fairy from Hokkaido, Japan. A big eater who dreams of becoming a man of the sea. Even everyday meals taste better together.'},
+ arahisa:{name:'Arahisa',description:'A lighthouse fairy from Odawara, Japan. A little mysterious and easygoing. Somehow, being around him makes you feel like you could sleep soundly.'},
+ bradley:{name:'Bradley',description:'A lighthouse fairy from Australia. He has a gentle nature, and Rapunzel adores him. They love going for walks together.'}
 };
 export const TREASURE_EN={
  spatula:'Wooden spatula',ceramic_chick:'Wooden chick',cream_shard:'Star-patterned pottery shard',milkbead:'Milky-white bead',tinyvase:'Pale pink bud vase',
@@ -59,6 +63,8 @@ export const TREASURE_EN={
 export const treasureName=item=>en?(TREASURE_EN[item[0].slice(2)]||item[2]):item[2];
 export const STATIC_EN={
  '灯台の赤ちゃんと小さな灯台さんのお世話を楽しむゲーム':'A cozy game about caring for Lighthouse Baby with Mr. Lighthouse.',
+ '進捗は自動保存されます。同じ端末・ブラウザで、続きから遊べます。':'Your progress is saved automatically. Continue playing on the same device and browser.',
+ 'ただし、プライベートモードでは保存されません。':'However, progress is not saved in private browsing mode.',
  '灯台の赤ちゃんのお世話':'Lighthouse Baby Care','遊ぶ':'Play','灯台の赤ちゃんと灯台さん':'Lighthouse Baby and Mr. Lighthouse',
  '灯台さんと魔法の本':'Mr. Lighthouse and the Magic Book',
  '灯台の赤ちゃん':'Lighthouse Baby',
@@ -76,7 +82,7 @@ export const STATIC_EN={
  'はじめから':'Start over','赤ちゃんの質感':'Baby texture','ふんわり高画質':'Soft & fluffy','赤ちゃんの布の質感と短い産毛を表示':'Show soft fabric and fine fuzz',
  '軽量':'Lightweight','もとのシンプルな質感で表示':'Use the original simple texture',
  '赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらおそうじしてあげよう。':'Watch the baby closely. It gets hungry, wants to play, and grows sleepy. You can gently pet it, too. If it goes a day without a bath, it gets a little stinky. After meals it uses the toilet pad, so clean up when the pad gets dirty.',
- '時計は端末の現在時刻です。赤ちゃんの要求は実時間で変化します。画面を閉じている間も赤ちゃんはお世話を待っています。赤ちゃんが何かを求めるタイミングとお世話の仕方によって、少しずつ性格が変わります。':'The clock shows your local time. The baby’s needs change in real time, even when the game is closed. Its personality gradually changes depending on how and when you care for it.',
+ '赤ちゃんの要求は実時間で変化します。画面を閉じている間も赤ちゃんはお世話を待っています。赤ちゃんが何かを求めるタイミングとお世話の仕方によって、少しずつ性格が変わります。':'The baby’s needs change in real time, even when the game is closed. Its personality gradually changes depending on how and when you care for it.',
  'おさんぽでは性格によって違うたからものを見つけます。図鑑を埋めてみよう。進捗はこのブラウザに自動保存されます。':'The baby finds different treasures on walks depending on its personality. Try to fill your collection. Your progress is saved automatically in this browser.',
  '赤ちゃんの要求がなくなって15秒経つと、チビをよべます。チビは3分間遊びに来ます。チビが帰ってから5分経つと、またよべます。':'When the baby has no requests for 15 seconds, you can call Chibby to play for three minutes. You can call again five minutes after Chibby goes home.',
  'わかった':'Got it!','3D版へ':'3D mode','灯台の赤ちゃんと灯台さんの部屋':'Lighthouse Baby and Mr. Lighthouse’s room',

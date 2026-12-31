@@ -19,3 +19,8 @@ export function dreamMotion(events,elapsed){
  if(e.type==='roll')return{x:.035*p,y:.025*e.sign*p,z:.06*e.sign*p,roll:e.sign*.235*p};
  return{x:.095*p*Math.sin(u*Math.PI*4),y:.13*e.sign*p,z:.075*p*Math.sin(u*Math.PI*3),roll:0};
 }
+
+// After tucking the blanket around the baby, retreat one little step to
+// leave clear space around the sleeping body and the cushion.
+export const NAP_WATCH_POINT=Object.freeze({x:2.35,z:2.83});
+export function napRetreatProgress(elapsed){return smooth((elapsed-1850)/850);}

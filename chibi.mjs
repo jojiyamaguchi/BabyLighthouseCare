@@ -1,5 +1,6 @@
+import {buildWindowCoast} from './window-coast.mjs?v=73';
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=57';
+import {CHIBI_EXIT_MS} from './state.mjs?v=73';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
@@ -22,7 +23,7 @@ export const ChibiMethods={
   this.room.updateWorldMatrix(true,true);const hinge=new THREE.Group();hinge.name='Chibi door hinge';hinge.position.set(-6.90,0,4.06);this.home.add(hinge);this.home.updateMatrixWorld(true);
   const door=[];this.room.traverse(o=>{if(o.isMesh&&o.name.startsWith('Door_')&&!o.name.includes('Ivory'))door.push(o)});
   for(const o of door)hinge.attach(o);this.chibiDoor=hinge;this.chibiDoorParts=door.length;
-  this.windowScenery=[];this.room.traverse(o=>{if(o.isMesh&&/Pale_winter_sky|Outside_pale_hills|Outside_grass/.test(o.name))this.windowScenery.push({o,z:o.position.z});});
+  const coast=buildWindowCoast(this.room);this.home.add(coast);this.windowScenery=[{o:coast,z:coast.position.z}];
   const bowl=new THREE.Group();bowl.name='チビの犬用ごはん';this.home.add(bowl);
   const profile=[V(0,0,0),V(.25,0,0),V(.32,.035,0),V(.36,.16,0),V(.37,.19,0),V(.34,.20,0),V(.30,.16,0),V(.24,.06,0),V(0,.06,0)].map(p=>new THREE.Vector2(p.x,p.y));
   bowl.add(new THREE.Mesh(new THREE.LatheGeometry(profile,32),this.mat(0x9cab99,.78)));

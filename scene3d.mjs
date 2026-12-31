@@ -1,13 +1,16 @@
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=57';
-import {t} from './i18n.mjs?v=57';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=57';
-import {BathMethods} from './bath.mjs?v=57';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=73';
+import {t} from './i18n.mjs?v=73';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=73';
+import {BathMethods} from './bath.mjs?v=73';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {needStage} from './state.mjs?v=57';
-import {applyPlush} from './plush.mjs?v=57';
-import {ChibiMethods} from './chibi.mjs?v=57';
-import {LivingMethods} from './life3d.mjs?v=57';
+import {needStage} from './state.mjs?v=73';
+import {applyPlush} from './plush.mjs?v=73';
+import {ChibiMethods} from './chibi.mjs?v=73';
+import {makeBradleyTemplate} from './bradley.mjs?v=73';
+import {GuestChatMethods} from './guest-chat.mjs?v=73';
+import {GuestMethods} from './guest3d.mjs?v=73';
+import {LivingMethods} from './life3d.mjs?v=73';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -43,6 +46,7 @@ export class CareScene {
  const loader=new GLTFLoader();
  const files=await Promise.all(Object.values(assets).map(id=>loader.loadAsync('./models/'+id+'.glb')));
  let [room,baby,lamp,alf,rapunzel,chibi]=files;
+ this.bradleyTemplate=makeBradleyTemplate(lamp.scene);
  this.room=room.scene;this.home.add(room.scene);
  this.actors.baby=this.createActor('baby',baby,V(-.55,.065,1.30),.18,this.home);
  this.actors.lamp=this.createActor('lamp',lamp,V(1.10,.045,1.48),-.10,this.home,'Idle');
@@ -192,7 +196,7 @@ export class CareScene {
   for(let j=0;j<3;j++){const leaves=this.ball(.7, [0x79916e,0x94ab78,0xa8b985][(i+j)%3]);leaves.scale.set(.95,1.35,.85);leaves.position.set((j-1)*.32,h+.12+j*.20,0);tree.add(leaves)}this.outside.add(tree);}
  for(let i=0;i<24;i++){let x=-11+i*.94,z=2.9+(i%3)*.14;const leaf=this.ball(.11,i%3===0?0xe9ba6f:0x98ab79);leaf.scale.set(.8,1.4,.8);leaf.position.set(x,.1,z);this.outside.add(leaf);}
  }
- setNeeds(needs,nextDog){this.needs={...this.needs,...needs};this.nextDog=nextDog||this.nextDog||'アルフ';}
+ setNeeds(needs,nextDog,bradley=false){this.needs={...this.needs,...needs};this.bradleyRapunzel=bradley;this.nextDog=bradley?'ラプンツェル':nextDog||this.nextDog||'アルフ';}
  prepareDog(dog){
   dog.poseNodes={};dog.model.traverse(o=>{let n=o.name.replaceAll('.','');if(['FrontL_CTRL','FrontR_CTRL','BackL_CTRL','BackR_CTRL','Head_CTRL','Tail_CTRL','Torso_CTRL','EarL_CTRL','EarR_CTRL'].includes(n))dog.poseNodes[n]={o,q:o.quaternion.clone(),p:o.position.clone(),s:o.scale.clone()};});
   dog.dogEyes=[];dog.model.traverse(o=>{if(o.isMesh&&o.material?.name==='Eyes')dog.dogEyes.push({o,s:o.scale.clone()})});
@@ -211,7 +215,7 @@ export class CareScene {
   dog.group.position.y=.022-.50*blend+.012*Math.sin(this.time*2.1)*blend;
  }
  updateRequestDog(now){
-  const demandStage=needStage(this.needs?.walk||0),stage=(this.treasureShow||this.service||this.crying||this.toiletDoing||this.toiletDue)?Math.min(demandStage,2):demandStage,selected=this.actors[this.nextDog==='ラプンツェル'?'rapunzel':'alf'];
+  const actualStage=needStage(this.needs?.walk||0),demandStage=this.bradleyRapunzel?Math.max(2,actualStage):actualStage,stage=(this.treasureShow||this.service||this.crying||this.toiletDoing||this.toiletDue)?Math.min(demandStage,2):demandStage,selected=this.actors[this.nextDog==='ラプンツェル'?'rapunzel':'alf'];
   for(let dog of [this.actors.alf,this.actors.rapunzel]){
    if(!dog)continue;if(!dog.poseNodes)this.prepareDog(dog);
    const visible=stage>0&&dog===selected;
@@ -223,7 +227,7 @@ export class CareScene {
    let best=null,score=-Infinity;
    for(let i=0;i<24;i++){const a=i*Math.PI/12,candidate=V(clamp(b.x+4.55*Math.cos(a),-4.55,4.55),.022,clamp(b.z+4.55*Math.sin(a),-1.1,2.45));
     const d=Math.hypot(candidate.x-b.x,candidate.z-b.z),side=(candidate.x-b.x)*right.x+(candidate.z-b.z)*right.z;
-    const rank=Math.min(Math.abs(side),4.35)*5-Math.abs(d-4.30)*1.1+(left?-side:side)*.14-Math.max(0,candidate.z-b.z)*.5;
+    const friend=this.bradleyRapunzel&&this.guest?.id==='bradley'&&actualStage<3?this.guest.group.position:null;const rank=Math.min(Math.abs(side),4.35)*5-Math.abs(d-4.30)*1.1+(left?-side:side)*.14-Math.max(0,candidate.z-b.z)*.5+(friend?-1.7*Math.abs(Math.hypot(candidate.x-friend.x,candidate.z-friend.z)-2.8):0);
     if(d>=3.05&&rank>score){best=candidate;score=rank;}
    }
    const near=stage===3?V(clamp(b.x+(left?-2.10:2.10),-4.65,4.65),.022,clamp(b.z+.35,-1.25,2.1)):best||corner;
@@ -239,7 +243,7 @@ export class CareScene {
    else{
     this.restoreDog(dog);dog.group.position.y=.022;
     const speed=.061;if(dist>.035){let f=Math.min(speed/dist,1);dog.group.position.x+=dx*f;dog.group.position.z+=dz*f;}
-    const desired=dist>.10?Math.atan2(dx,dz):Math.atan2(b.x-dog.group.position.x,b.z-dog.group.position.z);
+    const target=this.bradleyRapunzel&&this.guest?.id==='bradley'&&actualStage<3?this.guest.group.position:b;const desired=dist>.10?Math.atan2(dx,dz):Math.atan2(target.x-dog.group.position.x,target.z-dog.group.position.z);
     let delta=Math.atan2(Math.sin(desired-dog.group.rotation.y),Math.cos(desired-dog.group.rotation.y));dog.group.rotation.y+=delta*.10;
     this.setClip(dog,dist>.10?'Walk':dog.reactionUntil>now?'Happy':'Idle');
    }
@@ -258,22 +262,22 @@ export class CareScene {
  else if(this.bathCamera){({pos,target,span}=this.bathCamera);}
  else if(this.chibiCamera){({pos,target,span}=this.chibiCamera);}
  else if(this.view==='wide'){pos=V(11,15.5,17);target=V(0,2.65,-.10);span=20.0;}
- else{pos=V(6,8.6,14);target=V(0,1.8,.35);span=12.35;}
- const height=Math.max(span/aspect,this.mode==='walk'?6.7:this.view==='wide'?14.8:7.0),width=height*aspect;
+ else{pos=V(6,9.42,14);target=V(0,2.62,.35);span=12.35;}
+ const height=Math.max(span/aspect,this.mode==='walk'?6.7:this.view==='wide'?14.8:(this.treasureCamera||this.bathCamera||this.chibiCamera?7.0:10.8)),width=height*aspect;
  // portrait: keep actors large, but wide mode still shows the room.
  const v=immediate?1:.13;this.camera.position.lerp(pos,v);if(!this.target)this.target=target.clone();this.target.lerp(target,v);this.camera.lookAt(this.target);
  this.camW=lerp(this.camW||width,width,v);this.camH=lerp(this.camH||height,height,v);this.camera.left=-this.camW/2;this.camera.right=this.camW/2;this.camera.top=this.camH/2;this.camera.bottom=-this.camH/2;this.camera.updateProjectionMatrix();
  }
  dogReact(name){const o=this.actors[name];if(o&&o.group.visible&&o.needStage!==1){o.reactionUntil=performance.now()+2300;this.setClip(o,'Happy');}}
- startWalk(dog){
+ startWalk(dog,withBradley=false){
  if(!this.active)return;this.mode='walk';this.pose='idle';if(this.tearGroup)this.tearGroup.visible=false;this.walkStart=performance.now();this.walkReturning=false;this.walkActor=this.actors[dog==='アルフ'?'alf':'rapunzel'];this.restoreDog(this.walkActor);this.walkActor.group.visible=true;this.waitingDog=null;this.mountStart=null;this.home.visible=false;this.outside.visible=true;this.outside.add(this.walkActor.group);
  this.walkEdge=Math.max(10.5,Math.max(12.6,6.7*(this.camera.aspect||1))/.95/2+3.1);this.walkActor.group.position.set(-this.walkEdge,.02,.45);this.walkActor.group.rotation.y=Math.PI/2;this.setClip(this.walkActor,'Walk',0);
  let a=this.walkActor.model.getObjectByName('Baby_RideAnchor');if(a)a.add(this.baby.group);else this.walkActor.group.add(this.baby.group);
  this.baby.group.position.set(0,0,0);this.baby.group.rotation.set(.29,0,0);this.baby.group.position.y=.01;this.baby.group.scale.setScalar(1);this.sandwich.visible=this.toy.visible=this.blanket.visible=false;
- this.startChibiWalk?.(performance.now());this.updateBaby(performance.now(),true);this.updateCamera(true);
+ this.startChibiWalk?.(performance.now());if(withBradley)this.startBradleyWalk?.();this.updateBaby(performance.now(),true);this.updateCamera(true);
  }
  endWalk(){if(!this.active||this.mode!=='walk')return;const a=this.walkActor;this.home.add(this.baby.group,a.group);for(const o of [a,this.baby]){o.group.position.copy(o.home);o.group.rotation.set(0,o.yaw,0);o.group.scale.setScalar(1)}
- this.setClip(a,'Idle',0);a.group.visible=false;a.needStage=0;if(a.shadow)a.shadow.visible=false;this.outside.visible=false;this.home.visible=true;this.mode='home';this.endChibiWalk?.(performance.now());this.walkActor=null;this.waitingDog=null;this.mountStart=null;if(this.babyBase)this.babyBase.copy(this.baby.home);this.goalKey='';this.pose='returnSleep';this.poseStart=performance.now();this.poseDuration=1600;this.updateBaby(this.poseStart);this.updateCamera(true);
+ this.setClip(a,'Idle',0);a.group.visible=false;a.needStage=0;if(a.shadow)a.shadow.visible=false;this.outside.visible=false;this.home.visible=true;this.mode='home';this.endChibiWalk?.(performance.now());this.endBradleyWalk?.();this.walkActor=null;this.waitingDog=null;this.mountStart=null;if(this.babyBase)this.babyBase.copy(this.baby.home);this.goalKey='';this.pose='returnSleep';this.poseStart=performance.now();this.poseDuration=1600;this.updateBaby(this.poseStart);this.updateCamera(true);
  }
  updateBaby(now,riding=false){
  if(!this.baby)return;let elapsed=now-this.poseStart,pose=riding?'ride':elapsed<this.poseDuration?this.pose:'idle',t=this.time,progress=pose==='rest'?napProgress(elapsed):clamp(elapsed/Math.max(1,this.poseDuration),0,1),ease=smooth(progress*5)*smooth((1-progress)*5);
@@ -367,7 +371,7 @@ export class CareScene {
  }else{
   dog.visible=true;dog.position.set(lerp(edge,-edge,clamp((elapsed-outward-away)/returning,0,1)),.02,.45);dog.rotation.y=-Math.PI/2;this.walkReturning=true;
  }
- this.updateBaby(now,true);this.updateChibiWalk?.(now);this.updateBathSmell?.(now);
+ this.updateBaby(now,true);this.updateChibiWalk?.(now);this.updateBradleyWalk?.(now);this.updateBathSmell?.(now);
  }
  loop(){if(!this.active)return;this.raf=requestAnimationFrame(()=>this.loop());const now=performance.now();const dt=Math.min(.06,Math.max(0,(now-this.last)/1000));this.last=now;this.time+=dt;
  // 30fps cap reduces heat on phones; animation time remains consistent.
@@ -395,4 +399,4 @@ export class CareScene {
  }
 }
 
-Object.assign(CareScene.prototype,LivingMethods,ChibiMethods,BathMethods,ShowTreasureMethods);
+Object.assign(CareScene.prototype,LivingMethods,ChibiMethods,BathMethods,ShowTreasureMethods,GuestMethods,GuestChatMethods);
