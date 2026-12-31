@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=106';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=106';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=106';
+import {cloneBradley} from './bradley.mjs?v=109';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=109';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=109';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -30,7 +30,7 @@ export function makeGuestModel(id,bradleyTemplate=null){
   }
 
  }else if(id==='amedee'){
-  footColor=C.yellow;armColor=C.yellow;legX=.19;armX=.21;armY=.94;base=.34;
+  footColor=C.yellow;armColor=C.yellow;legX=.19;armX=.21;armY=.94;base=.34;body.scale.set(.82,1,.82);
   // Dress-shaped white lighthouse with a scalloped, softly folded ruff collar.
   lathe(body,C.white,[[0,.31],[.32,.32],[.43,.36],[.44,.40],[.37,.53],[.30,.69],[.235,.93],[.20,1.20],[.205,1.44],[0,1.47]]);
   const frill=new THREE.Group();frill.name='アメデさんのフリル襟';body.add(frill);
@@ -45,9 +45,20 @@ export function makeGuestModel(id,bradleyTemplate=null){
   frill.add(new THREE.Mesh(ruffGeo,new THREE.MeshStandardMaterial({color:C.cream,roughness:.86,side:THREE.DoubleSide})));
   const edge=[];for(let j=0;j<n;j++){const a=j/n*2*Math.PI,r=.44+.046*Math.cos(lobes*a);edge.push(V(r*Math.cos(a),1.415+.066*Math.sin(lobes*a+.35),r*Math.sin(a)))}
   frill.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,true),112,.020,8,true),mat(C.cream)));
-  lathe(body,0x7ab9be,[[0,1.48],[.21,1.48],[.225,1.52],[.215,1.77],[.20,1.79],[0,1.79]]);
-  oval(body,C.yellow,[0,1.64,.194],[.095,.14,.045]);
-  for(const y of [1.59,1.69])oval(body,0xb38a44,[0,y,.237],[.090,.014,.012]);
+  const lantern=new THREE.Group();lantern.name='アメデさんの灯室';lantern.scale.set(.88,1,.88);body.add(lantern);
+  lathe(lantern,0x7ab9be,[[0,1.48],[.21,1.48],[.225,1.52],[.215,1.77],[.20,1.79],[0,1.79]]);
+  // The gold lantern face is a continuous hourglass panel, not a protruding oval.
+  // It meets the frill below and roof above, broad at both ends and narrow in the middle.
+  const faceRows=28,faceCols=24,faceVerts=[],faceIndices=[];
+  const faceY=t=>lerp(1.48,1.777,t);
+  const lanternRadius=y=>y<1.52?lerp(.21,.225,(y-1.48)/.04):y<1.77?lerp(.225,.215,(y-1.52)/.25):lerp(.215,.20,(y-1.77)/.02);
+  const faceHalfAngle=t=>.22+.22*Math.pow(Math.abs(2*t-1),1.4);
+  const facePoint=(t,u,offset=.0025)=>{const y=faceY(t),r=(lanternRadius(y)+offset)/Math.cos(Math.PI/40),a=u*faceHalfAngle(t);return V(r*Math.sin(a),y,r*Math.cos(a));};
+  for(let i=0;i<=faceRows;i++)for(let j=0;j<=faceCols;j++)faceVerts.push(...facePoint(i/faceRows,2*j/faceCols-1).toArray());
+  for(let i=0;i<faceRows;i++)for(let j=0;j<faceCols;j++){const a=i*(faceCols+1)+j,b=a+faceCols+1;faceIndices.push(a,b,a+1,a+1,b,b+1);}
+  const faceGeometry=new THREE.BufferGeometry();faceGeometry.setAttribute('position',new THREE.Float32BufferAttribute(faceVerts,3));faceGeometry.setIndex(faceIndices);faceGeometry.computeVertexNormals();
+  const faceMesh=new THREE.Mesh(faceGeometry,new THREE.MeshStandardMaterial({color:C.yellow,roughness:.85,side:THREE.DoubleSide}));faceMesh.name='アメデさんの砂時計型の顔';lantern.add(faceMesh);
+  for(const t of [.37,.68]){const points=[];for(let j=0;j<=16;j++)points.push(facePoint(t,2*j/16-1,.007).toArray());const rung=tube(lantern,0xb38a44,points,.008);rung.name='アメデさんの顔の横線';}
   lathe(body,C.cream,[[0,1.75],[.22,1.75],[.29,1.80],[.285,1.88],[.21,1.98],[.08,2.04],[0,2.05]]);
   oval(body,C.cream,[0,2.08,0],[.065,.082,.065]);
  }else{
@@ -77,11 +88,11 @@ export function makeGuestModel(id,bradleyTemplate=null){
 
  }
  for(const sign of [-1,1]){
-  const l=limb(body,footColor,sign*legX,.36,0,[[0,0,0],[sign*.02,-.16,.015],[sign*.045,-.26,.035]],id==='ishikari'?.049:.065);
-  oval(l,footColor,[sign*.05,-.27,.10],id==='ishikari'?[.095,.062,.17]:[id==='amedee'?.14:.12,.085,id==='amedee'?.23:.19]);legs.push(l);
-  let a=limb(body,armColor,sign*armX,armY,.05,id==='arahisa'?[[0,0,0],[sign*.035,-.17,.15],[-sign*.11,-.21,.31]]:id==='amedee'?[[0,0,0],[sign*.10,-.22,.11],[-sign*.19,-.42,.25]]:[[0,0,0],[sign*.12,-.15,.025],[sign*.095,-.32,.105]],id==='arahisa'?.065:id==='ishikari'?.052:.075);
-  const end=id==='arahisa'?[-sign*.11,-.21,.31]:id==='amedee'?[-sign*.19,-.42,.25]:[sign*.095,-.32,.105];
-  oval(a,armColor,end,id==='ishikari'?[.063,.072,.052]:[.088,.10,.071]);arms.push(a);
+  const l=limb(body,footColor,sign*legX,.36,0,[[0,0,0],[sign*.02,-.16,.015],[sign*.045,-.26,.035]],id==='ishikari'?.049:id==='amedee'?.031:.065);
+  oval(l,footColor,[sign*.05,-.27,.10],id==='ishikari'?[.095,.062,.17]:id==='amedee'?[.065,.034,.135]:[.12,.085,.19]);legs.push(l);
+  let a=limb(body,armColor,sign*armX,armY,.05,id==='arahisa'?[[0,0,0],[sign*.035,-.17,.15],[-sign*.11,-.21,.31]]:id==='amedee'?[[0,0,0],[sign*.055,-.20,.23],[-sign*.16,-.42,.40]]:[[0,0,0],[sign*.12,-.15,.025],[sign*.095,-.32,.105]],id==='arahisa'?.065:id==='ishikari'?.052:id==='amedee'?.034:.075);
+  const end=id==='arahisa'?[-sign*.11,-.21,.31]:id==='amedee'?[-sign*.16,-.42,.40]:[sign*.095,-.32,.105];
+  oval(a,armColor,end,id==='ishikari'?[.063,.072,.052]:id==='amedee'?[.044,.058,.034]:[.088,.10,.071]);arms.push(a);
  }
  // Guest fairies stand at Mr. Lighthouse's scale (1.47m scene units), not the baby's.
  group.scale.setScalar(id==='ishikari'?.64:id==='amedee'?.72:.81);
