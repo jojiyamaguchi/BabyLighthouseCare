@@ -1,8 +1,8 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=84';
-import {NAP_TIMING} from './nap-timing.mjs?v=84';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=84';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=84';
-import {needStage} from './state.mjs?v=84';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=86';
+import {NAP_TIMING} from './nap-timing.mjs?v=86';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=86';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=86';
+import {needStage} from './state.mjs?v=86';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();

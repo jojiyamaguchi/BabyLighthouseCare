@@ -28,7 +28,7 @@ export function meetCharacter(state,id){
  if(!CHARACTERS.some(c=>c.id===id))return false;
  state.metCharacters??=initialCharacters();
  if(state.metCharacters.includes(id))return false;
- state.metCharacters.push(id);return true;
+ state.metCharacters.push(id);state.characterNotice=true;return true;
 }
 export function characterCount(state){return CHARACTERS.filter(c=>state.metCharacters?.includes(c.id)).length;}
 export function characterEntries(state){return CHARACTERS.map((c,index)=>state.metCharacters?.includes(c.id)?{...c,number:index+1,unlocked:true}:{number:index+1,name:'？？？',unlocked:false});}
