@@ -22,7 +22,7 @@ export function musicboxPlayer({context,fetchAudio=globalThis.fetch}){
   unlock(){
    if(!enabled||!visible)return;
    context.resume().then(sync).catch(()=>{});
-   if(!loading)loading=fetchAudio('rock-a-bye-musicbox.wav?v=86').then(r=>{if(!r.ok)throw Error('BGM unavailable');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>{buffer=b;sync();}).catch(()=>{loading=null;});
+   if(!loading)loading=fetchAudio('rock-a-bye-musicbox.wav?v=87').then(r=>{if(!r.ok)throw Error('BGM unavailable');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>{buffer=b;sync();}).catch(()=>{loading=null;});
   },
   setEnabled(value){enabled=!!value;sync()},
   setVisible(value){visible=!!value;sync()},

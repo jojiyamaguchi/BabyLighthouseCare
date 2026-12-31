@@ -5,7 +5,7 @@ export const CHARACTERS=Object.freeze([
  {id:'lamp',name:'灯台さん',description:'灯台の妖精。灯台の赤ちゃんの正体を知る唯一の存在で、よき理解者で、お世話好き。',portrait:'characters/lighthouse.png'},
  {id:'alf',name:'アルフ',description:'ラブラドールレトリバーのおじいちゃん。引退した盲導犬。老後の楽しみは灯台の赤ちゃんとのお散歩。',portrait:'characters/alf.png'},
  {id:'rapunzel',name:'ラプンツェル',description:'ラブラドールレトリバーのおじょうさん。引退した盲導犬。灯台の赤ちゃんとたからもの探しをするのが好き。いつもアルフが先に行っちゃうので、灯台の赤ちゃんをお散歩するのはめずらしい。',portrait:'characters/rapunzel.png'},
- {id:'chibi',name:'チビ',description:'灯台さんの愛犬。イギリスの海辺の小さな灯台の妖精。チビと一緒だと、灯台の赤ちゃんはいろんなことを一緒にやりたくなる。',portrait:'characters/chibi.png'},
+ {id:'chibi',name:'チビ',description:'灯台さんの愛犬。イギリスの海上の小さな灯台の妖精。チビと一緒だと、灯台の赤ちゃんはいろんなことを一緒にやりたくなる。',portrait:'characters/chibi.png'},
  {id:'amedee',name:'アメデさん',description:'ニューカレドニアにある灯台の妖精。灯台さんたちのお姉さん。絵本の読み聞かせがとっても上手。赤ちゃんはいつまでも聞いていたくなるらしい。',portrait:'characters/amedee.png'},
  {id:'ishikari',name:'イシカリさん',description:'日本の北海道にある灯台の妖精。海の男に憧れる、食いしん坊な灯台さん。一緒に食べると、いつものごはんももっとおいしく感じる。',portrait:'characters/ishikari.png'},
  {id:'arahisa',name:'アラヒサさん',description:'日本の小田原にある灯台の妖精。ちょっぴり神秘的で、おっとりした灯台さん。そばにいると、なんだかよく眠れそうな気がする。',portrait:'characters/arahisa.png'},

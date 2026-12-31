@@ -28,7 +28,7 @@ export const CHARACTER_EN={
  lamp:{name:'Mr. Lighthouse',description:'A lighthouse fairy. The only one who knows Lighthouse Baby’s true identity, a dear friend who understands the baby and loves looking after it.'},
  alf:{name:'Alf',description:'An elderly Labrador Retriever and retired guide dog. His favorite part of retirement is taking Lighthouse Baby for walks.'},
  rapunzel:{name:'Rapunzel',description:'A lady Labrador Retriever and retired guide dog. She loves hunting for treasures with Lighthouse Baby. Alf usually gets there first, so it is rare for her to take Lighthouse Baby on a walk.'},
- chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A fairy from a little lighthouse by the sea in the UK. When Chibby is around, Lighthouse Baby wants to do all sorts of things together.'},
+ chibi:{name:'Chibby',description:'Mr. Lighthouse’s beloved dog. A fairy from a little lighthouse on the sea in the UK. When Chibby is around, Lighthouse Baby wants to do all sorts of things together.'},
  amedee:{name:'Amédée',description:'A lighthouse fairy from New Caledonia. The lighthouse fairies’ big sister. She is wonderful at reading picture books aloud, and the baby seems to want to listen forever.'},
  ishikari:{name:'Ishikari',description:'A lighthouse fairy from Hokkaido, Japan. A big eater who dreams of becoming a man of the sea. Even everyday meals taste better together.'},
  arahisa:{name:'Arahisa',description:'A lighthouse fairy from Odawara, Japan. A little mysterious and easygoing. Somehow, being around him makes you feel like you could sleep soundly.'},
