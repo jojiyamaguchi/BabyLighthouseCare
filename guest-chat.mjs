@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=102';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=104';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp;
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*clamp(f,0,1);
 const smooth=p=>{p=clamp(p,0,1);return p*p*(3-2*p)};

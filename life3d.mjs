@@ -1,7 +1,7 @@
-import {CHIBI_PLAY_MS} from './chibi.mjs?v=102';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=102';
+import {CHIBI_PLAY_MS} from './chibi.mjs?v=104';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=104';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=102';
+import {needStage} from './state.mjs?v=104';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -241,7 +241,7 @@ export const LivingMethods={
    if(s.kind==='rest'){s.napDreams=makeDreamEvents();s.napRetreatFrom=lamp.group.position.clone();}
    const look=s.kind==='clean'?TOILET:this.babyBase;lamp.group.rotation.y=Math.atan2(look.x-lamp.group.position.x,look.z-lamp.group.position.z);
    this.setClip(lamp,'Idle');
-   if(s.kind==='book')this.readBook.visible=true;
+   if(s.kind==='book'){this.resetPictureBook(this.readBook);this.readBook.visible=true;}
   }else if(s.phase==='care'&&s.kind==='rest'&&now-s.at<this.poseDuration){
    const elapsed=now-s.at,f=napRetreatProgress(elapsed);
    // Wait at a respectful distance until the full 30-second sleep is over,
@@ -256,7 +256,7 @@ export const LivingMethods={
    this.setClip(lamp,(f>0&&f<1||pickup>0&&pickup<1)?'Walk':'Idle',.12);
   }else if(s.phase==='care'&&s.kind==='book'&&now-s.at<this.poseDuration){
    const p=(now-s.at)/this.poseDuration;this.readBook.rotation.x=-.25+.06*Math.sin(p*8*Math.PI);
-   if(this.readBook.userData.page)this.readBook.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(p*6*Math.PI))*.8;
+   this.animatePictureBook(this.readBook,now-s.at);
   }else if(s.phase==='care'&&s.kind==='clean'&&now-s.at<this.poseDuration){
    const p=(now-s.at)/this.poseDuration;
    if(p<.52){this.toiletSheet.scale.setScalar(Math.max(.03,1-p*1.85));}
@@ -267,7 +267,7 @@ export const LivingMethods={
    if(s.kind==='clean'){this.toiletSheet.scale.setScalar(1);lamp.group.rotation.x=0;if(!s.cleaned){s.cleaned=true;this.setToilet({due:this.toiletDue,dirty:0});this.onCleaned?.();}}
 
    if(s.kind==='book'){
-    this.readBook.visible=false;this.carried.book.visible=true;s.phase='replaceBook';s.route=[V(-4.4,.045,-1.05),BOOK_PICK.clone()];
+    this.resetPictureBook(this.readBook);this.readBook.visible=false;this.carried.book.visible=true;s.phase='replaceBook';s.route=[V(-4.4,.045,-1.05),BOOK_PICK.clone()];
    }else if(s.kind==='play'){
     this.carried.play.visible=true;s.phase='replaceBall';s.route=[V(-2.7,.045,1.65),V(BALL.x+.45,.045,BALL.z-.35)];
    }else if(s.kind==='rest'){

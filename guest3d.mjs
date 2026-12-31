@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=102';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=102';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=102';
+import {cloneBradley} from './bradley.mjs?v=104';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=104';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=104';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -188,7 +188,7 @@ export const GuestMethods={
      const baby=this.babyBase,p=a.group.position;a.group.rotation.y=turn(a.group.rotation.y,Math.atan2(baby.x-p.x,baby.z-p.z),Math.min(1,dt*12));return;
     }
     s.phase='care';s.at=now;this.pose=s.kind;this.poseStart=now;this.poseDuration={book:6200,feed:3200,rest:NAP_TIMING.total}[s.kind];if(s.kind==='rest'){s.napDreams=makeDreamEvents();s.napRetreatFrom=a.group.position.clone();}
-    a.prop.visible=s.kind==='book';a.group.rotation.y=Math.atan2(b.x-near.x,b.z-near.z);
+    a.prop.visible=s.kind==='book';if(s.kind==='book')this.resetPictureBook(a.prop);a.group.rotation.y=Math.atan2(b.x-near.x,b.z-near.z);
    }
   }else if(s.phase==='care'){
    const elapsed=now-s.at;
@@ -200,12 +200,12 @@ export const GuestMethods={
     if(pickup>=1&&!s.blanketPicked){s.blanketPicked=true;a.prop.visible=true;}
    }
    this.guestPose(a,now,f>0&&f<1||pickup>0&&pickup<1,s.kind!=='rest'||elapsed<1850||pickup>=1);
-   if(s.kind==='book'&&a.prop.userData.page)a.prop.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(elapsed/410));
+   if(s.kind==='book')this.animatePictureBook(a.prop,elapsed);
    if(s.kind==='rest'&&elapsed>4200)a.body.rotation.x=.08*Math.sin(now/2500);
    if(elapsed>=this.poseDuration){
     a.body.rotation.x=0;this.celebrate(now);this.pose='idle';this.poseDuration=0;this.goalKey='';
     if(s.kind==='book'){
-     if(a.prop.userData.page)a.prop.userData.page.rotation.y=0;
+     this.resetPictureBook(a.prop);
      a.prop.visible=true;s.phase='replaceBook';s.route=[V(-2.6,.045,.8),V(-4.4,.045,-1.05),PICK.clone()];
     }else if(s.kind==='rest'){s.blanketPicked=true;a.prop.visible=true;s.phase='replaceBlanket';s.route=[FETCH_GATE.clone(),FETCH.clone(),FETCH_EXIT.clone()];}else{a.prop.visible=false;s.phase='return';}
    }

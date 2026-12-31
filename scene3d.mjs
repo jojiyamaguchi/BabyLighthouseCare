@@ -1,18 +1,19 @@
-import {drowsyExpression} from './need-cue.mjs?v=102';
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=102';
-import {t} from './i18n.mjs?v=102';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=102';
-import {BathMethods} from './bath.mjs?v=102';
+import {careShot} from './care-camera.mjs?v=104';
+import {drowsyExpression} from './need-cue.mjs?v=104';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=104';
+import {t} from './i18n.mjs?v=104';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=104';
+import {BathMethods} from './bath.mjs?v=104';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=102';
-import {needStage} from './state.mjs?v=102';
-import {applyPlush} from './plush.mjs?v=102';
-import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=102';
-import {makeBradleyTemplate} from './bradley.mjs?v=102';
-import {GuestChatMethods} from './guest-chat.mjs?v=102';
-import {GuestMethods} from './guest3d.mjs?v=102';
-import {LivingMethods} from './life3d.mjs?v=102';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=104';
+import {needStage} from './state.mjs?v=104';
+import {applyPlush} from './plush.mjs?v=104';
+import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=104';
+import {makeBradleyTemplate} from './bradley.mjs?v=104';
+import {GuestChatMethods} from './guest-chat.mjs?v=104';
+import {GuestMethods} from './guest3d.mjs?v=104';
+import {LivingMethods} from './life3d.mjs?v=104';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -184,19 +185,44 @@ export class CareScene {
   const art=this.ball(.09,side<0?0x9ab6a2:0xe1b76a);art.scale.set(1,.8,.055);art.position.set(-.035,.07,.059);b.add(art);
   for(let y of [-.08,-.13])this.box([.19,.012,.008],0xbca87d,V(0,y,.059),b);
  }
- const flip=new THREE.Group();flip.position.set(0,0,.062);this.box([.32,.40,.009],pages,V(.16,0,0),flip);g.add(flip);g.userData.page=flip;return g;
+ const flip=new THREE.Group();flip.name='Turning picture-book page';flip.position.set(0,0,.093);
+ this.box([.32,.40,.009],pages,V(.16,0,0),flip);
+ // A little picture on both sides of the turning leaf.
+ for(const side of [-1,1]){
+  const art=this.ball(.071,side>0?0x9ab6a2:0xe1b76a);art.scale.set(1,.78,.036);art.position.set(.145,.064,side*.008);flip.add(art);
+  this.box([.16,.012,.006],0xbca87d,V(.16,-.09,side*.009),flip);
+ }
+ flip.visible=false;g.add(flip);g.userData.page=flip;return g;
+ }
+ animatePictureBook(book,elapsed){
+ // Both open leaves have the paper side at +Z. A negative Y rotation
+ // sends the free edge from +X toward +Z, then lands on the left page.
+ const page=book?.userData.page;if(!page)return;
+ const phase=((Math.max(0,elapsed)+100)%2050);
+ const p=clamp((phase-530)/900,0,1);
+ page.visible=p>0&&p<1;
+ page.rotation.y=-Math.PI*smooth(p);
+ }
+ resetPictureBook(book){const page=book?.userData.page;if(page){page.rotation.y=0;page.visible=false;}
  }
  makeBedCover(){
  // A curved quilt over the body, with a raised hem and soft stitched channels.
  // Local -X is up when the baby lies on its side; leave the whole head uncovered.
- const group=new THREE.Group(),verts=[],indices=[],nx=24,ny=22;
- const point=(u,v)=>{const z=(u-.5)*1.32,y=.04+v*1.13;
- const x=-.16-.53*Math.pow(Math.max(0,1-Math.pow((u-.5)*2,2)),.68)-.015*Math.sin(v*Math.PI*9)*Math.sin(u*Math.PI);
+ const group=new THREE.Group(),verts=[],indices=[],nx=36,ny=34;
+ const point=(u,v)=>{
+ // The baby lies on its right side: local -X is upwards. The quilt
+ // extends beyond all three feet, bows over the uppermost foot and
+ // folds down along the edges. Its neckline stops before the head.
+ const z=(u-.5)*1.60,c=Math.max(0,Math.cos(Math.PI*(u-.5)));
+ const top=.34-1.08*Math.pow(c,.25)-.012*Math.sin(v*Math.PI*9)*Math.sin(u*Math.PI);
+ let x=top,y=-.06+(v-.12)/.88*1.12;
+ if(v<.12){const f=v/.12;x=.12+(top-.12)*Math.sin(f*Math.PI/2);y=-.19+.13*(1-Math.cos(f*Math.PI/2));}
  return V(x,y,z)};
+
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const p=point(i/nx,j/ny);verts.push(p.x,p.y,p.z);}
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;indices.push(a,b,a+1,b,b+1,a+1);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
- const material=this.mat(0xc4d6cf,.95);material.side=THREE.DoubleSide;group.add(new THREE.Mesh(geo,material));
+ const material=this.mat(0xc4d6cf,.95);material.side=THREE.DoubleSide;const quilt=new THREE.Mesh(geo,material);quilt.name='Draped quilt surface';group.add(quilt);
  const edgeMat=this.mat(0xf2e9d6,.95),seamMat=this.mat(0xa7bdb4,.96);
  const stitch=(pts,r,mat)=>group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,r,6,false),mat));
  for(let v of [0,1])stitch(Array.from({length:25},(_,i)=>point(i/24,v)),.018,edgeMat);
@@ -311,15 +337,16 @@ export class CareScene {
  if(!this.renderer)return;const w=Math.max(1,this.el.clientWidth),h=Math.max(1,this.el.clientHeight);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.updateCamera(true);
  }
  updateCamera(immediate=false){
- const aspect=this.camera.aspect||1;let pos,target,span;
+ const aspect=this.camera.aspect||1;let pos,target,span,minHeight;const care=careShot(this);
  if(this.mode==='walk'){pos=V(4,7.7,15);target=V(0,1.65,.35);span=12.6;}
  else if(this.treasureCamera){({pos,target,span}=this.treasureCamera);}
+ else if(care){({pos,target,span,minHeight}=care);}
  else if(this.bathCamera){({pos,target,span}=this.bathCamera);}
  else if(this.chibiCamera){({pos,target,span}=this.chibiCamera);}
  else if(this.dogEntryCamera){({pos,target,span}=this.dogEntryCamera);}
  else if(this.view==='wide'){pos=V(11,15.5,17);target=V(0,2.65,-.10);span=20.0;}
  else{pos=V(6,9.42,14);target=V(0,2.62,.35);span=12.35;}
- const height=Math.max(span/aspect,this.mode==='walk'?6.7:this.view==='wide'?14.8:(this.treasureCamera||this.bathCamera||this.chibiCamera?7.0:10.8)),width=height*aspect;
+ const height=Math.max(span/aspect,minHeight??(this.mode==='walk'?6.7:this.view==='wide'?14.8:(this.treasureCamera||this.bathCamera||this.chibiCamera?7.0:10.8))),width=height*aspect;
  // portrait: keep actors large, but wide mode still shows the room.
  const v=immediate?1:.13;this.camera.position.lerp(pos,v);if(!this.target)this.target=target.clone();this.target.lerp(target,v);this.camera.lookAt(this.target);
  this.camW=lerp(this.camW||width,width,v);this.camH=lerp(this.camH||height,height,v);this.camera.left=-this.camW/2;this.camera.right=this.camW/2;this.camera.top=this.camH/2;this.camera.bottom=-this.camH/2;this.camera.updateProjectionMatrix();

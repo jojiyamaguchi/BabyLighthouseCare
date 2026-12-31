@@ -1,11 +1,11 @@
-import {normalizeExplainedNotices} from './arrival-notices.mjs?v=102';
-import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=102';
-import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=102';
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=102';
+import {normalizeExplainedNotices} from './arrival-notices.mjs?v=104';
+import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=104';
+import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=104';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=104';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=102';
+import {ITEMS,RARITIES} from './treasures.mjs?v=104';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
