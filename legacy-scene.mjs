@@ -1,8 +1,8 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=75';
-import {NAP_TIMING} from './nap-timing.mjs?v=75';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=75';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=75';
-import {needStage} from './state.mjs?v=75';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=76';
+import {NAP_TIMING} from './nap-timing.mjs?v=76';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=76';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=76';
+import {needStage} from './state.mjs?v=76';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -95,7 +95,7 @@ export class LegacyCareScene{
   setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');this.hooks.onCareComplete?.('clean');},2500);return;
  }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:NAP_TIMING.total+1700,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
  if(kind==='lamp')petLamp();else if(['feed','play','rest','book'].includes(kind)){
-  const lamp=helper&&this.guestId===helper?$('guest'):$('lampHit'),isGuest=lamp.id==='guest';lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':'translate(920 375)');
+  const lamp=helper&&this.guestId===helper?$('guest'):$('lampHit'),isGuest=lamp.id==='guest';lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':isGuest?'translate(1020 375)':'translate(920 375)');
   setTimeout(()=>{lamp.setAttribute('transform',isGuest?'translate(515 352)':'translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);
   if(kind==='rest')setTimeout(()=>{if(this.pose==='rest'){lamp.setAttribute('transform',isGuest?'translate(455 344)':'translate(475 393)');}},2850);
   setTimeout(()=>{lamp.setAttribute('transform',isGuest?'translate(675 335)':'translate(690 369)');$('legacyReadBook')?.classList.add('hidden');this.hooks.onCareComplete?.(kind)},this.until-performance.now());

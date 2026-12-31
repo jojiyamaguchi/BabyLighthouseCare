@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=75';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=75';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=75';
+import {cloneBradley} from './bradley.mjs?v=76';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=76';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=76';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -87,11 +87,14 @@ export function makeGuestModel(id,bradleyTemplate=null){
  group.scale.setScalar(id==='ishikari'?.64:id==='amedee'?.72:.81);
  return{group,body,legs,arms,id,floatingRing};
 }
-const HOME=V(2.28,.045,-1.12),DOOR=V(-7.65,.045,2.65),ENTRY=V(-2.6,.045,2.65),FETCH=V(6.8,.045,1.15),PICK=V(-5.25,.045,-2.4),BED=V(4.55,.23,3.57);
+const HOME=V(2.28,.045,-1.12),DOOR=V(-7.65,.045,2.65),ENTRY=V(-2.6,.045,2.65),FETCH=V(6.8,.045,1.0),FETCH_EXIT=V(8.6,.045,1.15),FETCH_GATE=V(2.95,.045,.7),PICK=V(-5.25,.045,-2.4),BED=V(4.55,.23,3.57);
 export const GuestMethods={
  setGuestVisit(status,now=performance.now()){
   if(!this.home)return;let a=this.guest;
   if(status.phase==='away'){
+   // A visit may expire while its helper is briefly offscreen fetching a prop.
+   // Finish the accepted care before playing the guest's departure.
+   if(this.service?.guest)return;
    if(a&&!a.group.visible&&!this.guestLeaving){this.home.remove(a.group);this.guest=null;return;}
    if(a&&a.group.visible&&!this.guestLeaving&&!this.service&&!this.bath&&!this.treasureShow&&this.mode==='home'){this.guestLeaving=now;this.guestExitFrom=a.group.position.clone();}
    return;
@@ -157,7 +160,7 @@ export const GuestMethods={
   const a=this.guest;if(!a||a.id!==helper||!a.group.visible||this.guestLeaving||this.service)return false;
   this.detachWaitingBaby();this.pose='idle';this.poseStart=now;this.poseDuration=0;this.goalKey='';
   const lamp=this.lamp,standing=!!this.guestChat&&flat(lamp.group.position,lamp.home)>.13,lampWatch=lamp.group.position.clone();this.resetLampChatPose?.();
-  this.service={kind,guest:true,phase:'fetch',at:now,babySpot:this.babyBase.clone(),route:[],lampStanding:standing,lampWatch};a.prop.visible=false;
+  this.service={kind,guest:true,phase:'fetch',at:now,babySpot:this.babyBase.clone(),route:kind==='book'?[PICK.clone()]:[FETCH_GATE.clone(),FETCH.clone(),FETCH_EXIT.clone()],lampStanding:standing,lampWatch};a.prop.visible=false;
   return true;
  },
  updateGuestService(now,dt){
@@ -166,12 +169,21 @@ export const GuestMethods={
   if(s.lampStanding){this.restoreLampSit();lamp.group.position.copy(s.lampWatch);lamp.group.rotation.y=turn(lamp.group.rotation.y,Math.atan2(this.babyBase.x-lamp.group.position.x,this.babyBase.z-lamp.group.position.z),dt*5);this.setClip(lamp,'Idle',.1);}
   else{lamp.group.position.copy(lamp.home);lamp.group.rotation.y=lamp.yaw;this.lampSitPose(1);}
   if(s.phase==='fetch'){
-   const goal=s.kind==='book'?PICK:FETCH;
-   if(this.guestMove(a,goal,now,dt)){a.prop.visible=true;s.phase='deliver';s.at=now;}
+   const goal=s.route[0];
+   if(goal&&this.guestMove(a,goal,now,dt,s.kind==='book'?2.9:4.65))s.route.shift();
+   if(s.route.length===0){
+    if(s.kind==='book'){a.prop.visible=true;s.phase='deliver';s.at=now;}
+    else{a.group.visible=false;s.phase='outside';s.at=now;}
+   }
+  }else if(s.phase==='outside'){
+   if(now-s.at>420){
+    a.prop.visible=true;a.group.visible=true;s.phase='deliver';s.at=now;s.route=[FETCH.clone(),FETCH_GATE.clone()];
+   }
   }else if(s.phase==='deliver'){
    const b=s.kind==='rest'?BED:s.babySpot;
    const near=s.kind==='rest'?V(2.93,.045,3.24):V(clamp(b.x+(b.x<0?.95:-.95),-4.9,5.1),.045,clamp(b.z+.40,-3.45,3.65));
-   if(this.guestMove(a,near,now,dt)){
+   if(s.route.length){if(this.guestMove(a,s.route[0],now,dt,4.65))s.route.shift();return;}
+   if(this.guestMove(a,near,now,dt,s.kind==='book'?2.9:4.65)){
     if(s.kind==='rest'&&flat(this.babyBase,BED)>.20){
      const baby=this.babyBase,p=a.group.position;a.group.rotation.y=turn(a.group.rotation.y,Math.atan2(baby.x-p.x,baby.z-p.z),Math.min(1,dt*12));return;
     }
