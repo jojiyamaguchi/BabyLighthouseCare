@@ -1,16 +1,17 @@
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=76';
-import {t} from './i18n.mjs?v=76';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=76';
-import {BathMethods} from './bath.mjs?v=76';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=78';
+import {t} from './i18n.mjs?v=78';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=78';
+import {BathMethods} from './bath.mjs?v=78';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {needStage} from './state.mjs?v=76';
-import {applyPlush} from './plush.mjs?v=76';
-import {ChibiMethods} from './chibi.mjs?v=76';
-import {makeBradleyTemplate} from './bradley.mjs?v=76';
-import {GuestChatMethods} from './guest-chat.mjs?v=76';
-import {GuestMethods} from './guest3d.mjs?v=76';
-import {LivingMethods} from './life3d.mjs?v=76';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=78';
+import {needStage} from './state.mjs?v=78';
+import {applyPlush} from './plush.mjs?v=78';
+import {ChibiMethods} from './chibi.mjs?v=78';
+import {makeBradleyTemplate} from './bradley.mjs?v=78';
+import {GuestChatMethods} from './guest-chat.mjs?v=78';
+import {GuestMethods} from './guest3d.mjs?v=78';
+import {LivingMethods} from './life3d.mjs?v=78';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -214,12 +215,46 @@ export class CareScene {
   for(let {o,s} of dog.dogEyes||[]){o.scale.copy(s);o.scale.y*=1-.93*blend;}
   dog.group.position.y=.022-.50*blend+.012*Math.sin(this.time*2.1)*blend;
  }
- updateRequestDog(now){
+ dogEntranceDoorBusy(now){
+  return !!(this.chibiLeaving||(this.chibiVisitId&&!this.chibiPresent)||this.guestLeaving||(this.guest&&now-this.guestStart<GUEST_ARRIVAL_MS));
+ }
+ updateDogEntranceDoor(now){
+  if(!this.chibiDoor||this.dogEntranceDoorBusy(now))return;
+  const alf=this.actors.alf;
+  if(alf?.entry&&alf.entry.at!==null){
+   this.chibiDoor.rotation.y=-1.35*smooth((now-alf.entry.at)/550);
+  }else if(this.dogDoorCloseAt!==undefined){
+   const f=smooth((now-this.dogDoorCloseAt)/530);this.chibiDoor.rotation.y=-1.35*(1-f);if(f>=1)delete this.dogDoorCloseAt;
+  }
+ }
+ updateDogEntrance(dog,left,corner,right,tar,now,dt){
+  if(!dog.entry){
+   const x=left?-10.1:Math.max(10.1,((this.camW||12.35)/2+2.8-right.z*(1.45-tar.z))/Math.max(.55,right.x)+tar.x);
+   dog.entry={at:null,route:left?[V(-4.05,.022,2.65),corner.clone()]:[corner.clone()],start:V(x,.022,left?2.65:1.45)};
+   dog.group.position.copy(dog.entry.start);dog.group.rotation.y=left?Math.PI/2:-Math.PI/2;dog.sleepBlend=0;dog.group.visible=false;this.restoreDog(dog);
+  }
+  const e=dog.entry;
+  if(e.at===null){
+   if(left&&this.dogEntranceDoorBusy(now))return;
+   e.at=now;
+  }
+  if(left&&this.view!=='wide')this.dogEntryCamera={target:V(-2.35,2.65,1.0),pos:V(3.8,9.42,15),span:14.4};
+  if(left&&now-e.at<550){dog.group.visible=false;return;}
+  dog.group.visible=true;this.restoreDog(dog);dog.group.position.y=.022;
+  const goal=e.route[0],p=dog.group.position,dx=goal.x-p.x,dz=goal.z-p.z,d=Math.hypot(dx,dz);
+  const step=Math.min(d,dt*4.8);
+  if(d>0){p.x+=dx/d*step;p.z+=dz/d*step;const yaw=Math.atan2(dx,dz);p.y=.022;dog.group.rotation.y+=Math.atan2(Math.sin(yaw-dog.group.rotation.y),Math.cos(yaw-dog.group.rotation.y))*Math.min(1,dt*12);}
+  this.setClip(dog,'Walk',.12);
+  if(d<=step+.035){p.copy(goal);e.route.shift();}
+  if(!e.route.length){dog.entry=null;if(left)this.dogDoorCloseAt=now;this.dogEntryCamera=null;}
+ }
+ updateRequestDog(now,dt=.033){
   const actualStage=needStage(this.needs?.walk||0),demandStage=this.bradleyRapunzel?Math.max(2,actualStage):actualStage,stage=(this.treasureShow||this.service||this.crying||this.toiletDoing||this.toiletDue)?Math.min(demandStage,2):demandStage,selected=this.actors[this.nextDog==='ラプンツェル'?'rapunzel':'alf'];
+  this.dogEntryCamera=null;
   for(let dog of [this.actors.alf,this.actors.rapunzel]){
    if(!dog)continue;if(!dog.poseNodes)this.prepareDog(dog);
    const visible=stage>0&&dog===selected;
-   if(!visible){dog.group.visible=false;if(dog.shadow)dog.shadow.visible=false;this.restoreDog(dog);dog.needStage=0;continue}
+   if(!visible){if(dog.entry&&dog.name==='alf'&&dog.entry.at!==null)this.dogDoorCloseAt=now;dog.entry=null;dog.group.visible=false;if(dog.shadow)dog.shadow.visible=false;this.restoreDog(dog);dog.needStage=0;continue}
    const left=dog.name==='alf',b=this.babyBase||this.baby.home,cam=this.camera?.position||V(6,8.6,14),tar=this.target||V(0,1.8,.35),right=V(cam.z-tar.z,0,-(cam.x-tar.x)).normalize();
    // A sleeping dog has its own fixed resting spot. Baby/camera motion
    // must never swap the sleeping dog's side or slide it across the floor.
@@ -232,7 +267,10 @@ export class CareScene {
    }
    const near=stage===3?V(clamp(b.x+(left?-2.10:2.10),-4.65,4.65),.022,clamp(b.z+.35,-1.25,2.1)):best||corner;
    let goal=stage===1?corner:near;dog.goalPosition=goal.clone();
-   if(!dog.group.visible||!dog.needStage){dog.group.position.copy(corner);dog.group.rotation.y=left?.20:-.25;dog.sleepBlend=stage===1?1:0;}
+   if(dog.entry||!dog.needStage){
+    dog.needStage=stage;this.updateDogEntrance(dog,left,corner,right,tar,now,dt);if(dog.shadow)dog.shadow.visible=dog.group.visible;
+    if(dog.entry)continue;
+   }
    dog.group.visible=true;if(dog.shadow)dog.shadow.visible=true;dog.needStage=stage;
    const dx=goal.x-dog.group.position.x,dz=goal.z-dog.group.position.z,dist=Math.hypot(dx,dz);
    // When the demand changes, rise before moving; only lie down once
@@ -248,7 +286,7 @@ export class CareScene {
     this.setClip(dog,dist>.10?'Walk':dog.reactionUntil>now?'Happy':'Idle');
    }
   }
-  return {stage,dog:selected};
+  this.dogEntering=!!selected?.entry;return {stage:this.dogEntering?Math.min(stage,2):stage,dog:selected};
  }
  setTextureQuality(mode){applyPlush(this,mode);}
  setView(view){this.view=view;this.resize();}
@@ -261,6 +299,7 @@ export class CareScene {
  else if(this.treasureCamera){({pos,target,span}=this.treasureCamera);}
  else if(this.bathCamera){({pos,target,span}=this.bathCamera);}
  else if(this.chibiCamera){({pos,target,span}=this.chibiCamera);}
+ else if(this.dogEntryCamera){({pos,target,span}=this.dogEntryCamera);}
  else if(this.view==='wide'){pos=V(11,15.5,17);target=V(0,2.65,-.10);span=20.0;}
  else{pos=V(6,9.42,14);target=V(0,2.62,.35);span=12.35;}
  const height=Math.max(span/aspect,this.mode==='walk'?6.7:this.view==='wide'?14.8:(this.treasureCamera||this.bathCamera||this.chibiCamera?7.0:10.8)),width=height*aspect;
@@ -268,16 +307,34 @@ export class CareScene {
  const v=immediate?1:.13;this.camera.position.lerp(pos,v);if(!this.target)this.target=target.clone();this.target.lerp(target,v);this.camera.lookAt(this.target);
  this.camW=lerp(this.camW||width,width,v);this.camH=lerp(this.camH||height,height,v);this.camera.left=-this.camW/2;this.camera.right=this.camW/2;this.camera.top=this.camH/2;this.camera.bottom=-this.camH/2;this.camera.updateProjectionMatrix();
  }
+ // The real Labrador tail rig has its Y axis upright. Use its neutral
+ // quaternion each frame, so the special wag never accumulates rotation.
+ updateBradleyTail(now){
+  const dog=this.actors.rapunzel;if(!dog)return;
+  if(!dog.poseNodes)this.prepareDog(dog);
+  const tail=dog.poseNodes.Tail_CTRL;if(!tail)return;
+  const paired=this.guest?.id==='bradley'&&!!this.guest.group.visible&&!this.guestLeaving;
+  const together=dog.group.visible&&(this.mode==='walk'?this.bradleyWalking&&this.walkActor===dog:paired);
+  if(together){
+   const phase=now/1000*2*Math.PI*3.1;
+   tail.o.quaternion.copy(tail.q);if(dog.sleepActive)tail.o.rotateX(-.48*dog.sleepBlend);
+   tail.o.rotateY(.88*Math.sin(phase));tail.o.rotateX(.085*Math.sin(phase*2+.4));
+   dog.bradleyTailActive=true;
+  }else if(dog.bradleyTailActive){
+   tail.o.quaternion.copy(tail.q);if(dog.sleepActive)tail.o.rotateX(-.48*dog.sleepBlend);
+   dog.bradleyTailActive=false;
+  }
+ }
  dogReact(name){const o=this.actors[name];if(o&&o.group.visible&&o.needStage!==1){o.reactionUntil=performance.now()+2300;this.setClip(o,'Happy');}}
  startWalk(dog,withBradley=false){
- if(!this.active)return;this.mode='walk';this.pose='idle';if(this.tearGroup)this.tearGroup.visible=false;this.walkStart=performance.now();this.walkReturning=false;this.walkActor=this.actors[dog==='アルフ'?'alf':'rapunzel'];this.restoreDog(this.walkActor);this.walkActor.group.visible=true;this.waitingDog=null;this.mountStart=null;this.home.visible=false;this.outside.visible=true;this.outside.add(this.walkActor.group);
+ if(!this.active)return;this.mode='walk';this.pose='idle';if(this.tearGroup)this.tearGroup.visible=false;this.walkStart=performance.now();this.walkReturning=false;this.walkActor=this.actors[dog==='アルフ'?'alf':'rapunzel'];this.walkActor.entry=null;this.dogEntering=false;this.dogEntryCamera=null;delete this.dogDoorCloseAt;if(this.chibiDoor)this.chibiDoor.rotation.y=0;this.restoreDog(this.walkActor);this.walkActor.group.visible=true;this.waitingDog=null;this.mountStart=null;this.home.visible=false;this.outside.visible=true;this.outside.add(this.walkActor.group);
  this.walkEdge=Math.max(10.5,Math.max(12.6,6.7*(this.camera.aspect||1))/.95/2+3.1);this.walkActor.group.position.set(-this.walkEdge,.02,.45);this.walkActor.group.rotation.y=Math.PI/2;this.setClip(this.walkActor,'Walk',0);
  let a=this.walkActor.model.getObjectByName('Baby_RideAnchor');if(a)a.add(this.baby.group);else this.walkActor.group.add(this.baby.group);
  this.baby.group.position.set(0,0,0);this.baby.group.rotation.set(.29,0,0);this.baby.group.position.y=.01;this.baby.group.scale.setScalar(1);this.sandwich.visible=this.toy.visible=this.blanket.visible=false;
  this.startChibiWalk?.(performance.now());if(withBradley)this.startBradleyWalk?.();this.updateBaby(performance.now(),true);this.updateCamera(true);
  }
  endWalk(){if(!this.active||this.mode!=='walk')return;const a=this.walkActor;this.home.add(this.baby.group,a.group);for(const o of [a,this.baby]){o.group.position.copy(o.home);o.group.rotation.set(0,o.yaw,0);o.group.scale.setScalar(1)}
- this.setClip(a,'Idle',0);a.group.visible=false;a.needStage=0;if(a.shadow)a.shadow.visible=false;this.outside.visible=false;this.home.visible=true;this.mode='home';this.endChibiWalk?.(performance.now());this.endBradleyWalk?.();this.walkActor=null;this.waitingDog=null;this.mountStart=null;if(this.babyBase)this.babyBase.copy(this.baby.home);this.goalKey='';this.pose='returnSleep';this.poseStart=performance.now();this.poseDuration=1600;this.updateBaby(this.poseStart);this.updateCamera(true);
+ this.setClip(a,'Idle',0);a.group.visible=false;a.entry=null;a.needStage=0;if(a.shadow)a.shadow.visible=false;this.outside.visible=false;this.home.visible=true;this.mode='home';this.endChibiWalk?.(performance.now());this.endBradleyWalk?.();this.walkActor=null;this.waitingDog=null;this.mountStart=null;if(this.babyBase)this.babyBase.copy(this.baby.home);this.goalKey='';this.pose='returnSleep';this.poseStart=performance.now();this.poseDuration=1600;this.updateBaby(this.poseStart);this.updateCamera(true);
  }
  updateBaby(now,riding=false){
  if(!this.baby)return;let elapsed=now-this.poseStart,pose=riding?'ride':elapsed<this.poseDuration?this.pose:'idle',t=this.time,progress=pose==='rest'?napProgress(elapsed):clamp(elapsed/Math.max(1,this.poseDuration),0,1),ease=smooth(progress*5)*smooth((1-progress)*5);
@@ -371,7 +428,7 @@ export class CareScene {
  }else{
   dog.visible=true;dog.position.set(lerp(edge,-edge,clamp((elapsed-outward-away)/returning,0,1)),.02,.45);dog.rotation.y=-Math.PI/2;this.walkReturning=true;
  }
- this.updateBaby(now,true);this.updateChibiWalk?.(now);this.updateBradleyWalk?.(now);this.updateBathSmell?.(now);
+ this.updateBaby(now,true);this.updateChibiWalk?.(now);this.updateBradleyWalk?.(now);this.updateBradleyTail(now);this.updateBathSmell?.(now);
  }
  loop(){if(!this.active)return;this.raf=requestAnimationFrame(()=>this.loop());const now=performance.now();const dt=Math.min(.06,Math.max(0,(now-this.last)/1000));this.last=now;this.time+=dt;
  // 30fps cap reduces heat on phones; animation time remains consistent.

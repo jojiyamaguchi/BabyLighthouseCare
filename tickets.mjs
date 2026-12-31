@@ -1,4 +1,4 @@
-import {ITEMS} from './treasures.mjs?v=76';
+import {ITEMS} from './treasures.mjs?v=78';
 export const TICKET_GROUPS=Object.freeze([Object.freeze(['chibi']),Object.freeze(['amedee','arahisa','ishikari']),Object.freeze(['bradley'])]);
 export const TICKET_IDS=TICKET_GROUPS.flat();
 const qty=x=>Number.isFinite(x)?Math.max(0,Math.floor(x)):0;

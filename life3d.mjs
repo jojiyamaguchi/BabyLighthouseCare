@@ -1,6 +1,6 @@
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=76';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=78';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=76';
+import {needStage} from './state.mjs?v=78';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -303,12 +303,12 @@ export const LivingMethods={
  updateHome(now){
   if(!this.livingReady)this.initLiving();
   const dt=clamp((now-(this.lastHomeFrame??now-33))/1000,.001,.085);this.lastHomeFrame=now;
-  if(this.treasureShow){this.updateTreasureShow(now,dt);for(const o of Object.values(this.actors))if(o.shadow){o.shadow.visible=o.group.visible;o.shadow.position.x=o.group.position.x;o.shadow.position.z=o.group.position.z;}return;}
-  if(this.bath){this.updateBath(now,dt);for(const o of Object.values(this.actors))if(o.shadow){o.shadow.visible=o.group.visible;o.shadow.position.x=o.group.position.x;o.shadow.position.z=o.group.position.z;}return;}
+  if(this.treasureShow){this.updateTreasureShow(now,dt);this.updateBradleyTail?.(now);for(const o of Object.values(this.actors))if(o.shadow){o.shadow.visible=o.group.visible;o.shadow.position.x=o.group.position.x;o.shadow.position.z=o.group.position.z;}return;}
+  if(this.bath){this.updateBath(now,dt);this.updateBradleyTail?.(now);for(const o of Object.values(this.actors))if(o.shadow){o.shadow.visible=o.group.visible;o.shadow.position.x=o.group.position.x;o.shadow.position.z=o.group.position.z;}return;}
   if(this.toiletDue&&this.baby.group.parent!==this.home)this.detachWaitingBaby();
-  this.moveBaby(now,dt);this.updateToilet(now);const {stage,dog}=this.updateRequestDog(now);
+  this.moveBaby(now,dt);this.updateToilet(now);const {stage,dog}=this.updateRequestDog(now,dt);
   if(this.baby.group.parent!==this.home&&(stage!==3||this.service))this.detachWaitingBaby();
-  this.updateService(now,dt);const riding=this.baby.group.parent!==this.home;this.updateBaby(now,riding);this.updateWaitingRide(now,stage,dog);this.updateChibiHome?.(now,dt);this.updateGuestHome?.(now,dt);this.updateBathSmell?.(now);
+  this.updateService(now,dt);const riding=this.baby.group.parent!==this.home;this.updateBaby(now,riding);this.updateWaitingRide(now,stage,dog);this.updateChibiHome?.(now,dt);this.updateGuestHome?.(now,dt);this.updateBradleyTail?.(now);this.updateDogEntranceDoor?.(now);this.updateBathSmell?.(now);
   // Tear drops spring from both eyes and drift onto the cushion, not a permanent prop.
   if(this.tearGroup){this.tearGroup.visible=!!this.crying&&!riding;
    if(this.tearGroup.visible)for(let i=0;i<this.tears.length;i++){let d=this.tears[i],f=(this.time*1.9+d.userData.phase)%1,side=i%2?-1:1;d.position.set(side*(.32+.22*f),1.46-.47*f+.14*Math.sin(Math.PI*f),.48+.18*f);d.visible=f<.86;d.scale.set(.62*(1-f*.3),1.3*(1-f*.4),.7);}

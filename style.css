@@ -393,3 +393,13 @@ html[data-lang=en] #gameTitle{font-size:clamp(.95rem,3.6vw,1.4rem)}
 
 /* The exchange message is anonymous; first show all five invitation types. */
 .tradeTalk{padding:10px 12px}.tradeTalk p{margin:0;line-height:1.55}.ticketOption>.rarityTag{font-size:.65rem;text-align:center;white-space:normal;line-height:1.35}.ticketOption .ticketVisual{flex:1}.ticketOption{justify-content:space-between}
+
+#legacyDoorLeaf{transform-box:fill-box;transform-origin:left center;transition:transform .45s ease-in-out}#legacyDoor.legacyDoorOpen #legacyDoorLeaf{transform:scaleX(.2)}
+#dogHome.legacyAlfEnter{animation:legacyAlfEnter 2.1s ease-in-out both;scale:1;rotate:0deg}#dogHome.legacyRapunzelEnter{animation:legacyRapunzelEnter 2.1s ease-in-out both;scale:1;rotate:0deg}
+@keyframes legacyAlfEnter{0%,20%{translate:-600px 0;opacity:0}24%{opacity:1}100%{translate:0 0;opacity:1}}
+@keyframes legacyRapunzelEnter{0%{translate:850px 0}100%{translate:0 0}}
+
+/* Stronger happy wag only for Rapunzel's favorite lighthouse fairy. */
+.bradleyWag .dogTail{animation:bradleyDogTail .26s ease-in-out infinite}
+@keyframes bradleyDogTail{0%,100%{rotate:-30deg}50%{rotate:34deg}}
+@media(prefers-reduced-motion:reduce){.bradleyWag .dogTail{animation:none!important}}

@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=76';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=76';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=76';
+import {cloneBradley} from './bradley.mjs?v=78';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=78';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=78';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -160,7 +160,7 @@ export const GuestMethods={
   const a=this.guest;if(!a||a.id!==helper||!a.group.visible||this.guestLeaving||this.service)return false;
   this.detachWaitingBaby();this.pose='idle';this.poseStart=now;this.poseDuration=0;this.goalKey='';
   const lamp=this.lamp,standing=!!this.guestChat&&flat(lamp.group.position,lamp.home)>.13,lampWatch=lamp.group.position.clone();this.resetLampChatPose?.();
-  this.service={kind,guest:true,phase:'fetch',at:now,babySpot:this.babyBase.clone(),route:kind==='book'?[PICK.clone()]:[FETCH_GATE.clone(),FETCH.clone(),FETCH_EXIT.clone()],lampStanding:standing,lampWatch};a.prop.visible=false;
+  this.service={kind,guest:true,phase:'fetch',at:now,babySpot:this.babyBase.clone(),route:kind==='book'?[V(-2.6,.045,.8),V(-4.4,.045,-1.05),PICK.clone()]:[FETCH_GATE.clone(),FETCH.clone(),FETCH_EXIT.clone()],lampStanding:standing,lampWatch};a.prop.visible=false;
   return true;
  },
  updateGuestService(now,dt){
@@ -172,7 +172,7 @@ export const GuestMethods={
    const goal=s.route[0];
    if(goal&&this.guestMove(a,goal,now,dt,s.kind==='book'?2.9:4.65))s.route.shift();
    if(s.route.length===0){
-    if(s.kind==='book'){a.prop.visible=true;s.phase='deliver';s.at=now;}
+    if(s.kind==='book'){a.prop.visible=true;s.phase='deliver';s.at=now;s.route=[V(-4.4,.045,-1.05),V(-2.6,.045,.8)];}
     else{a.group.visible=false;s.phase='outside';s.at=now;}
    }
   }else if(s.phase==='outside'){
@@ -197,7 +197,19 @@ export const GuestMethods={
    this.guestPose(a,now,f>0&&f<1,s.kind!=='rest'||elapsed<1850);
    if(s.kind==='book'&&a.prop.userData.page)a.prop.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(elapsed/410));
    if(s.kind==='rest'&&elapsed>4200)a.body.rotation.x=.08*Math.sin(now/2500);
-   if(elapsed>=this.poseDuration){a.prop.visible=false;a.body.rotation.x=0;this.celebrate(now);this.pose='idle';this.poseDuration=0;this.goalKey='';s.phase='return';}
-  }else if(s.phase==='return'&&this.guestMove(a,HOME,now,dt)){this.service=null;this.goalKey='';this.onCareComplete?.(s.kind);}
+   if(elapsed>=this.poseDuration){
+    a.body.rotation.x=0;this.celebrate(now);this.pose='idle';this.poseDuration=0;this.goalKey='';
+    if(s.kind==='book'){
+     if(a.prop.userData.page)a.prop.userData.page.rotation.y=0;
+     a.prop.visible=true;s.phase='replaceBook';s.route=[V(-2.6,.045,.8),V(-4.4,.045,-1.05),PICK.clone()];
+    }else{a.prop.visible=false;s.phase='return';}
+   }
+  }else if(s.phase==='replaceBook'){
+   if(this.guestMove(a,s.route[0],now,dt))s.route.shift();
+   if(!s.route.length){a.prop.visible=false;s.phase='return';s.route=[V(-4.4,.045,-1.05),V(-2.6,.045,.8),HOME.clone()];}
+  }else if(s.phase==='return'){
+   if(s.route.length){if(this.guestMove(a,s.route[0],now,dt))s.route.shift();if(s.route.length)return;}
+   if(this.guestMove(a,HOME,now,dt)){this.service=null;this.goalKey='';this.onCareComplete?.(s.kind);}
+  }
  }
 };
