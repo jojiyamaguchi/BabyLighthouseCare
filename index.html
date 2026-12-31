@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7ecd7"><meta name="description" content="灯台の赤ちゃんと小さな灯台さんのお世話を楽しむゲーム"><title>灯台の赤ちゃんのお世話</title><link rel="stylesheet" href="style.css?v=73"><link rel="preload" as="fetch" crossorigin="anonymous" href="rock-a-bye-musicbox.wav?v=73"></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7ecd7"><meta name="description" content="灯台の赤ちゃんと小さな灯台さんのお世話を楽しむゲーム"><title>灯台の赤ちゃんのお世話</title><link rel="stylesheet" href="style.css?v=75"><link rel="preload" as="fetch" crossorigin="anonymous" href="rock-a-bye-musicbox.wav?v=75"></head>
 <body class="titlePending"><section id="startScreen" class="startScreen" aria-labelledby="startTitle">
  <div class="startCard">
   <div class="startBrand">灯台さんと魔法の本</div>
@@ -36,11 +36,17 @@
 <div id="bookProgress" class="bookProgress" role="status"><b id="bookFound">0 / 120</b><span>種類発見</span><progress id="bookBar" value="0" max="120"></progress></div>
 <p class="bookIntro">性格によって、見つけるたからものが変わるよ。いろいろな性格に育てて、空白を埋めてみよう。</p><div class="rarityLegend"><span class="rarityTag rarity0">ふつう</span><span class="rarityTag rarity1">めずらしい</span><span class="rarityTag rarity2">すごくめずらしい</span></div>
 <div id="lastFind" class="lastFind hidden"></div>
-<div class="bookTools"><span id="bookNature"></span><button type="button" id="natureJump" class="small">今の性格を見る</button></div>
+<div class="bookTools"><span id="bookNature"></span><span class="bookTradeButtons"><button type="button" id="exchangeButton" class="small" disabled>こうかん</button><button type="button" id="ticketsButton" class="small" disabled>チケット <b id="ticketCount">0</b></button></span></div>
 <div id="collection" class="bookCollection"></div>
+</dialog>
+<dialog id="tradeDialog" class="hidden" aria-labelledby="tradeTitle">
+ <div class="bookTop"><div><p class="bookKicker" id="tradeKicker">灯台さんのおみせ</p><h2 id="tradeTitle">こうかん</h2></div><button id="closeTrade" class="small">とじる</button></div>
+ <div class="tradeTalk"><p id="tradeSpeech"></p></div>
+ <div id="tradeTabs" class="tradeTabs"><button id="tradeExchange" type="button" class="small">こうかん</button><button id="tradeTickets" type="button" class="small">チケット</button></div>
+ <div id="tradeContent"></div><p id="tradeNotice" role="status" aria-live="polite"></p>
 </dialog>
 <div class="foot">3D試作版 · 赤ちゃんの要求は実時間で変化します。<button id="reset" class="textButton">はじめから</button></div>
 <footer class="gameFooter"><div class="brandFooter">灯台さんと魔法の本 <span id="saveNote">自動保存</span></div><div class="footerTools"><div class="languageControls"><label class="srOnly" for="language">Language</label><select id="language" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select><button id="help" class="small" aria-label="遊び方">あそびかた</button></div></div></footer>
 </main>
 <dialog id="settingsDialog"><h2>設定</h2><fieldset class="qualityOptions"><legend>赤ちゃんの質感</legend><label><input type="radio" name="textureQuality" value="high" checked> <span><b>ふんわり高画質</b><small>赤ちゃんの布の質感と短い産毛を表示</small></span></label><label><input type="radio" name="textureQuality" value="light"> <span><b>軽量</b><small>もとのシンプルな質感で表示</small></span></label></fieldset><label class="bgmToggle"><input type="checkbox" data-bgm-toggle checked> <span>オルゴールの音楽</span></label><form method="dialog"><button class="small">とじる</button></form></dialog><dialog id="helpDialog"><h2>あそびかた</h2><p>赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらおそうじしてあげよう。</p><p>赤ちゃんの要求は実時間で変化します。画面を閉じている間も赤ちゃんはお世話を待っています。赤ちゃんが何かを求めるタイミングとお世話の仕方によって、少しずつ性格が変わります。</p><p>おさんぽでは性格によって違うたからものを見つけます。図鑑を埋めてみよう。進捗はこのブラウザに自動保存されます。</p><p id="chibiHelp" class="hidden">赤ちゃんの要求がなくなって15秒経つと、チビをよべます。チビは3分間遊びに来ます。チビが帰ってから5分経つと、またよべます。</p><form method="dialog"><button class="small">わかった</button></form></dialog>
-<script type="module" src="app.mjs?v=73"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"985d9e0c22f348799115a05bc0c8cad0"}'></script></body></html>
+<script type="module" src="app.mjs?v=75"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"985d9e0c22f348799115a05bc0c8cad0"}'></script></body></html>

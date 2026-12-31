@@ -1,8 +1,8 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=73';
-import {NAP_TIMING} from './nap-timing.mjs?v=73';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=73';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=73';
-import {needStage} from './state.mjs?v=73';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=75';
+import {NAP_TIMING} from './nap-timing.mjs?v=75';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=75';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=75';
+import {needStage} from './state.mjs?v=75';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -10,6 +10,7 @@ export class LegacyCareScene{
   this.rider=$('riderRig').cloneNode(true);this.rider.id='homeRider';this.rider.classList.add('hidden','touchTarget');$('dogHome').append(this.rider);
   this.bind($('babyHit'),'baby');this.bind($('lampHit'),'lamp');this.bind(this.rider,'baby');$('lampHit').setAttribute('transform','translate(690 369)');
   const ns='http://www.w3.org/2000/svg';
+  this.chibi2d=document.createElementNS(ns,'g');this.chibi2d.id='legacyChibi';this.chibi2d.setAttribute('class','hidden');this.chibi2d.innerHTML='<ellipse cx="0" cy="7" rx="38" ry="9" fill="#8f6e53" opacity=".18"/><image href="characters/chibi.png" x="-57" y="-110" width="114" height="114"/>';$('inside').append(this.chibi2d);
   this.smell=document.createElementNS(ns,'g');this.smell.setAttribute('class','legacySmell hidden');this.smell.innerHTML='<g stroke="#899360" stroke-width="5" stroke-linecap="round" fill="none"><path d="M80 40Q55 21 80 1T80 -39"/><path d="M122 32Q97 11 122 -9T122 -49"/><path d="M165 40Q140 21 165 1T165 -39"/></g>';$('babyHit').append(this.smell);
   this.bathBack=document.createElementNS(ns,'g');this.bathBack.setAttribute('class','hidden');this.bathBack.setAttribute('transform','translate(440 500)');this.bathBack.innerHTML='<ellipse rx="114" ry="43" fill="#acc9bf" stroke="#789e90" stroke-width="5"/><ellipse rx="95" ry="32" fill="#a5d7df"/>';$('inside').insertBefore(this.bathBack,$('babyHit'));
   this.bathFront=document.createElementNS(ns,'g');this.bathFront.setAttribute('class','hidden');this.bathFront.setAttribute('transform','translate(440 500)');this.bathFront.innerHTML='<path d="M-113 0 Q-104 62 -70 66 H70 Q104 62 113 0 Q0 75 -113 0Z" fill="#a7c4bb" stroke="#789e90" stroke-width="4"/><g class="legacyFoam hidden" fill="#fffbef" opacity=".9"><circle cx="-64" cy="-17" r="14"/><circle cx="-37" cy="-9" r="11"/><circle cx="-14" cy="-20" r="14"/><circle cx="15" cy="-4" r="12"/><circle cx="47" cy="-17" r="16"/><circle cx="73" cy="-10" r="10"/></g>';$('inside').append(this.bathFront);
@@ -46,6 +47,24 @@ export class LegacyCareScene{
   if(item)setTimeout(()=>{baby.classList.remove('legacyProud');baby.setAttribute('transform','translate(92 290)');},3400+SHOW_TIMING.talk+SHOW_TIMING.proud);
   setTimeout(()=>{show.remove();baby.setAttribute('transform','translate(294 284)');this.pose='idle';this.hooks.onCareComplete?.('showTreasure');},item?3400+SHOW_TIMING.talk+SHOW_TIMING.proud+3300:5800);
   return true;
+ }
+ setChibiVisit(status){
+  const g=this.chibi2d;if(!g)return;
+  if(status.phase==='away'){
+   if(this.chibiVisitId&&!this.chibiLeaving){
+    const id=this.chibiVisitId;this.chibiLeaving=true;g.classList.add('chibiLegacyExit');g.classList.remove('chibiLegacyBounce');
+    setTimeout(()=>{g.classList.add('hidden');g.classList.remove('chibiLegacyExit');this.chibiLeaving=false;this.chibiVisitId=0;this.hooks.onChibiDeparted?.(id,Date.now());},1600);
+   }return;
+  }
+  if(this.chibiVisitId!==status.id){this.chibiVisitId=status.id;g.classList.remove('chibiLegacyExit');}
+  const e=status.elapsed;
+  if(status.phase==='arriving'){
+   g.classList.toggle('hidden',e>=1800&&e<3200);
+   g.setAttribute('transform',e<1800?'translate(520 220) scale(.65)':'translate('+Math.max(560,950-(e-3200)*.2)+' 540)');
+  }else{
+   g.classList.remove('hidden');this.hooks.onCharacterAppeared?.('chibi');
+   const a=e*.003;g.setAttribute('transform','translate('+(420+166*Math.cos(a))+' '+(528+34*Math.sin(a))+')');g.classList.add('chibiLegacyBounce');
+  }
  }
  setGuestVisit(status){
   const g=$('guest');if(!g)return;

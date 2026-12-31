@@ -76,7 +76,7 @@ export const STATIC_EN={
  'キャラ図鑑':'Characters','たからもの図鑑':'Treasure Book','設定':'Settings','オルゴールの音楽':'Music box BGM','自動保存':'Autosaved',
  '出会った仲間の記録':'Friends we’ve met','とじる':'Close','出会った仲間':'Friends met','おさんぽの記録':'Memories from our walks','種類発見':'Treasures found',
  '性格によって、見つけるたからものが変わるよ。いろいろな性格に育てて、空白を埋めてみよう。':'The treasures you find depend on the baby’s personality. Nurture different personalities and fill your Treasure Book.',
- 'ふつう':'Common','めずらしい':'Rare','すごくめずらしい':'Very rare','今の性格を見る':'Current personality',
+ 'ふつう':'Common','めずらしい':'Rare','すごくめずらしい':'Very rare','今の性格を見る':'Current personality','こうかん':'Exchange','チケット':'Tickets','灯台さんのおみせ':'Mr. Lighthouse’s exchange',
  '3D試作版 · 赤ちゃんの要求は実時間で変化します。':'3D prototype · The baby’s needs change in real time.',
  '2D互換版 · 赤ちゃんの要求は実時間で変化します。':'2D mode · The baby’s needs change in real time.',
  'はじめから':'Start over','赤ちゃんの質感':'Baby texture','ふんわり高画質':'Soft & fluffy','赤ちゃんの布の質感と短い産毛を表示':'Show soft fabric and fine fuzz',

@@ -1,10 +1,12 @@
-import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=73';
-import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=73';
+import {exchangeable,ticketCount} from './tickets.mjs?v=75';
+import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=75';
+import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=75';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 let lastSignature='';
 export function renderTreasureBook(state){
  const found=total(state);$('treasureCount').textContent=found+'/'+ITEMS.length;
+ $('exchangeButton').disabled=!exchangeable(state).length; $('ticketsButton').disabled=!ticketCount(state);$('ticketCount').textContent=ticketCount(state);
  const dlg=$('treasures');if(dlg.classList.contains('hidden'))return;
  const sig=JSON.stringify([state.nature,state.lastTreasure,ITEMS.map(i=>state.bag[i[0]]||0)]);if(sig===lastSignature)return;lastSignature=sig;
  $('bookFound').textContent=found+' / '+ITEMS.length;$('bookBar').value=found;$('bookBar').max=ITEMS.length;$('bookNature').textContent=t('今の性格：','Personality: ')+natureName(state.nature);
@@ -24,7 +26,7 @@ export function renderTreasureBook(state){
    card.append(el('span','rarityTag rarity'+item[4],rarityName(item[4],RARITIES)));row.append(card);
   }group.append(row);fragment.append(group);
  }$('collection').replaceChildren(fragment);
- $('natureJump').onclick=()=>document.getElementById('nature-'+NATURES.indexOf(state.nature))?.scrollIntoView({behavior:'smooth',block:'start'});
+
 }
 export function openTreasureBook(state){const d=$('treasures');d.classList.remove('hidden');renderTreasureBook(state);if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}d.scrollTop=0}
 export function closeTreasureBook(){const d=$('treasures');if(d.open&&typeof d.close==='function')d.close();else d.removeAttribute('open');d.classList.add('hidden')}

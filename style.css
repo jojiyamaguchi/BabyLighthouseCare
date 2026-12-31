@@ -359,3 +359,37 @@ html[data-lang=en] #gameTitle{font-size:clamp(.95rem,3.6vw,1.4rem)}
 .guestChatLamp .lampRoot{animation:guestChatNod 2.7s ease-in-out infinite}.guestChatLamp .lampArmL{animation:lampWave .8s ease-in-out infinite}.guestChatFriend image{transform-box:fill-box;transform-origin:center bottom;animation:guestChatNod 2.2s .8s ease-in-out infinite}@keyframes guestChatNod{0%,75%,100%{transform:rotate(0)}10%,40%{transform:rotate(4deg)}25%{transform:rotate(-2deg)}}
 
 .bradleyWalker{animation:bradleySteps .27s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}@keyframes bradleySteps{to{transform:translateY(-7px) rotate(3deg)}}
+
+/* A small exchange counter, with invitations kept separate from the collection. */
+.bookTradeButtons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bookTradeButtons button:disabled{filter:grayscale(1);opacity:.48;cursor:default}
+#tradeDialog{margin:auto;padding:16px;width:min(94vw,560px);max-width:560px;max-height:88svh;overflow:auto;overscroll-behavior:contain;border:1px solid #c7ae8a;border-radius:17px;background:#fffbf0;color:#644d38;box-shadow:0 14px 50px #3b302c65}
+#tradeDialog::backdrop{background:#52493d85}
+.tradeTalk{display:flex;align-items:center;gap:12px;background:#f1eadb;border-radius:13px;padding:9px;margin:12px 0}
+
+.tradeTalk p{font-size:.9rem;margin:2px 0 0;line-height:1.5}
+.tradeTabs{display:flex;gap:7px;margin-bottom:12px}.tradeTabs button{flex:1;float:none}
+.tradeTabs [aria-pressed=true]{background:#dfebd5;border-color:#8d9f83;color:#405541}
+.tradeHeading{font-size:1rem;margin:14px 0 8px}
+.tradeItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tradeItem,.ticketOption{min-width:0;border:1px solid #d8c6aa;border-radius:11px;padding:7px 4px;background:#fffaf1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;overflow-wrap:anywhere}
+.tradeItem[aria-pressed=true],.ticketOption[aria-pressed=true]{border:2px solid #748c70;background:#edf2e5;box-shadow:0 0 0 2px #b5c5a8}
+.tradeItemImage{width:70px;max-width:100%;height:60px;object-fit:contain}
+.tradeAmount{font-size:.72rem;color:#8b7758}
+.ticketGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ticketVisual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;padding:5px;border:1px dashed #aa946d;border-radius:8px;background:#f6e4b8;color:#635338;text-align:center}
+.ticketVisual.tier1{background:#dbe9db;border-color:#8cab97}.ticketVisual.tier2{background:#efddf3;border-color:#b99ac8}
+.ticketPortrait{width:66px;height:66px;object-fit:contain}.ticketLabel{font-size:.83rem;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.tradeSummary,.tradeEmpty{font-size:.88rem;color:#8d7054}
+.tradePrimary{display:block;border:1px solid #9daf8d;border-radius:11px;background:#e1ebd7;color:#3b553b;padding:10px 12px;font-weight:700;min-height:43px}
+#tradeContent>.tradePrimary{width:100%}.tradePrimary:disabled{opacity:.42;filter:grayscale(1);cursor:default}
+.ticketHeld{display:grid;grid-template-columns:minmax(80px,1fr) 35px minmax(80px,1fr);align-items:center;gap:8px;margin:8px 0;padding:8px;background:#f8f1e4;border:1px solid #e0d1bb;border-radius:12px}
+.heldCount{text-align:center;font-variant-numeric:tabular-nums}
+#tradeNotice{margin:9px 0 0;color:#58764f;font-weight:700;font-size:.9rem}
+@media(max-width:400px){#tradeDialog{padding:11px}.ticketPortrait{width:55px;height:55px}.ticketOption{padding:4px 2px}.ticketLabel{font-size:.75rem}.tradeItemImage{height:54px}.ticketHeld{gap:5px;padding:6px}}
+#legacyChibi.chibiLegacyBounce image{transform-box:fill-box;transform-origin:center bottom;animation:chibiLegacyBounce .24s ease-in-out infinite alternate}
+#legacyChibi.chibiLegacyExit{opacity:0;transition:opacity 1.6s}
+@keyframes chibiLegacyBounce{from{transform:translateY(-1px) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+
+/* The exchange message is anonymous; first show all five invitation types. */
+.tradeTalk{padding:10px 12px}.tradeTalk p{margin:0;line-height:1.55}.ticketOption>.rarityTag{font-size:.65rem;text-align:center;white-space:normal;line-height:1.35}.ticketOption .ticketVisual{flex:1}.ticketOption{justify-content:space-between}

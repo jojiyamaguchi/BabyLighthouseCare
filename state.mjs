@@ -1,9 +1,10 @@
-import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=73';
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=73';
+import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=75';
+import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=75';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=75';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=73';
+import {ITEMS,RARITIES} from './treasures.mjs?v=75';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
@@ -46,11 +47,21 @@ export function recordChibiDeparture(s,id,now=Date.now()){
  s.chibiDepartedAt=Math.max(id+CHIBI_INTRO_MS+CHIBI_VISIT_MS,now);return true;
 }
 export function callChibi(s,now=Date.now()){if(!chibiUnlocked(s)||chibiStatus(s,now).cooldown>0)return false;s.chibiCalledAt=now;s.chibiDepartedAt=0;s.chibiBeat=-1;return true;}
+// Invitations bypass the usual time and request gates, but never overlap a visit.
+export function canRedeemTicket(s,id,now=Date.now()){
+ return TICKET_IDS.includes(id)&&Number(s.tickets?.[id])>0&&chibiStatus(s,now).phase==='away'&&guestStatus(s,now).phase==='away';
+}
+export function redeemTicket(s,id,now=Date.now()){
+ if(!canRedeemTicket(s,id,now))return false;
+ if(id==='chibi'){s.chibiCalledAt=now;s.chibiDepartedAt=0;s.chibiBeat=-1;}
+ else{s.guestVisit={id,at:now,firstWalkDone:false};s.lastGuestRollAt=now;}
+ s.tickets[id]--;return true;
+}
 const CHIBI_REQUESTS=['play','food','book','rest','walk','pet','play','book','food'];
 export function chibiRequests(s,now=Date.now(),paused=[]){const status=chibiStatus(s,now);if(status.phase!=='visiting')return;let beat=Math.min(CHIBI_REQUESTS.length-1,Math.floor((status.elapsed-CHIBI_INTRO_MS)/20000));if(beat>(s.chibiBeat??-1)){const k=CHIBI_REQUESTS[beat];if(!paused.includes(k))s.needs[k]=Math.max(42,s.needs[k]);s.chibiBeat=beat;}}
 export function freshNeeds(){return{food:17,play:9,rest:3,pet:12,walk:5,book:6};}
-export function initial(now=Date.now()){return{version:1,startedAt:now,lastTickAt:now,missedRequests:{},missedHistory:[],offlineWait:{},min:480,history:[],timingHistory:[],natureCandidate:null,natureCandidateCount:0,natureLast:{},treasureStreak:{},needs:freshNeeds(),nature:'すなお',bag:{},walks:0,nextWalkDog:'アルフ',careSlots:{},guest:null,guestUntil:0,nextGuest:530,guestIndex:0,lastGuestRollAt:now,guestVisit:null,lastBathAt:now,metCharacters:initialCharacters(),careCount:0,chibiCalledAt:0,chibiDepartedAt:0,chibiBeat:-1,lastTreasure:null,mood:'normal',toilet:{due:[],dirty:0}};}
-export function normalize(raw){let s={...initial(),...raw};s.nextWalkDog=raw?.nextWalkDog==='ラプンツェル'?'ラプンツェル':'アルフ';s.needs={...freshNeeds(),...s.needs};for(let k of NEED_KEYS)s.needs[k]=clamp(Number.isFinite(s.needs[k])?s.needs[k]:freshNeeds()[k],0,100);s.nature=NATURES.includes(s.nature)?s.nature:(OLD_NATURES[s.nature]||'すなお');s.timingHistory=Array.isArray(s.timingHistory)?s.timingHistory.filter(e=>!e.refused&&THEMES[e.kind]).slice(-20):[];s.natureLast={...raw?.natureLast};s.treasureStreak={...raw?.treasureStreak};s.guest=null;Object.assign(s,normalizeGuest(raw));s.careCount=careProgress(raw);s.metCharacters=normalizeCharacters(raw);s.chibiCalledAt=Number.isFinite(raw?.chibiCalledAt)?Math.max(0,raw.chibiCalledAt):0;s.chibiDepartedAt=s.chibiCalledAt&&Number.isFinite(raw?.chibiDepartedAt)&&raw.chibiDepartedAt>=s.chibiCalledAt+CHIBI_INTRO_MS+CHIBI_VISIT_MS?raw.chibiDepartedAt:0;s.chibiBeat=Number.isInteger(raw?.chibiBeat)?raw.chibiBeat:-1;s.lastTickAt=Number.isFinite(raw?.lastTickAt)?raw.lastTickAt:Date.now();s.missedRequests={...raw?.missedRequests};s.offlineWait={...raw?.offlineWait};s.missedHistory=Array.isArray(raw?.missedHistory)?raw.missedHistory.slice(-32):[];s.toilet={due:Array.isArray(raw?.toilet?.due)?raw.toilet.due.filter(Number.isFinite).sort((a,b)=>a-b).slice(0,24):[],dirty:clamp(Math.floor(Number(raw?.toilet?.dirty)||0),0,24)};if(!Number.isFinite(s.startedAt)||s.startedAt<=0)s.startedAt=Date.now();s.lastBathAt=Number.isFinite(raw?.lastBathAt)&&raw.lastBathAt>0?raw.lastBathAt:s.startedAt;return s}
+export function initial(now=Date.now()){return{version:1,startedAt:now,lastTickAt:now,missedRequests:{},missedHistory:[],offlineWait:{},min:480,history:[],timingHistory:[],natureCandidate:null,natureCandidateCount:0,natureLast:{},treasureStreak:{},needs:freshNeeds(),nature:'すなお',bag:{},tickets:normalizeTickets(),walks:0,nextWalkDog:'アルフ',careSlots:{},guest:null,guestUntil:0,nextGuest:530,guestIndex:0,lastGuestRollAt:now,guestVisit:null,lastBathAt:now,metCharacters:initialCharacters(),careCount:0,chibiCalledAt:0,chibiDepartedAt:0,chibiBeat:-1,lastTreasure:null,mood:'normal',toilet:{due:[],dirty:0}};}
+export function normalize(raw){let s={...initial(),...raw};s.tickets=normalizeTickets(raw?.tickets);s.nextWalkDog=raw?.nextWalkDog==='ラプンツェル'?'ラプンツェル':'アルフ';s.needs={...freshNeeds(),...s.needs};for(let k of NEED_KEYS)s.needs[k]=clamp(Number.isFinite(s.needs[k])?s.needs[k]:freshNeeds()[k],0,100);s.nature=NATURES.includes(s.nature)?s.nature:(OLD_NATURES[s.nature]||'すなお');s.timingHistory=Array.isArray(s.timingHistory)?s.timingHistory.filter(e=>!e.refused&&THEMES[e.kind]).slice(-20):[];s.natureLast={...raw?.natureLast};s.treasureStreak={...raw?.treasureStreak};s.guest=null;Object.assign(s,normalizeGuest(raw));s.careCount=careProgress(raw);s.metCharacters=normalizeCharacters(raw);s.chibiCalledAt=Number.isFinite(raw?.chibiCalledAt)?Math.max(0,raw.chibiCalledAt):0;s.chibiDepartedAt=s.chibiCalledAt&&Number.isFinite(raw?.chibiDepartedAt)&&raw.chibiDepartedAt>=s.chibiCalledAt+CHIBI_INTRO_MS+CHIBI_VISIT_MS?raw.chibiDepartedAt:0;s.chibiBeat=Number.isInteger(raw?.chibiBeat)?raw.chibiBeat:-1;s.lastTickAt=Number.isFinite(raw?.lastTickAt)?raw.lastTickAt:Date.now();s.missedRequests={...raw?.missedRequests};s.offlineWait={...raw?.offlineWait};s.missedHistory=Array.isArray(raw?.missedHistory)?raw.missedHistory.slice(-32):[];s.toilet={due:Array.isArray(raw?.toilet?.due)?raw.toilet.due.filter(Number.isFinite).sort((a,b)=>a-b).slice(0,24):[],dirty:clamp(Math.floor(Number(raw?.toilet?.dirty)||0),0,24)};if(!Number.isFinite(s.startedAt)||s.startedAt<=0)s.startedAt=Date.now();s.lastBathAt=Number.isFinite(raw?.lastBathAt)&&raw.lastBathAt>0?raw.lastBathAt:s.startedAt;return s}
 // Display the device's actual local clock; legacy min remains the active-play counter.
 export function time(s,now=Date.now()){const d=new Date(now);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 const localCalendarDay=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};

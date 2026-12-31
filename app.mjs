@@ -1,14 +1,17 @@
-import {FRIENDS,guestStatus,guestHelper,bradleyWalkContext,bradleyFirstWalkAvailable,tryGuestVisit,GUEST_ARRIVAL_MS,GUEST_ROLL_MS} from './visitors.mjs?v=73';
-import {fitRoomHeight} from './screen-fit.mjs?v=73';
-import {musicboxPlayer} from './musicbox.mjs?v=73';
-import {hungerCueSize,clampCueCenter,measureHungerRatio} from './need-cue.mjs?v=73';
-import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=73';
-import {CHARACTERS,meetCharacter} from './characters.mjs?v=73';
-import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=73';
-import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,shouldRefuseCare,refuseCare,total,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=73';
-import {CareScene,WALK_TIMING} from './scene3d.mjs?v=73';
-import {LegacyCareScene} from './legacy-scene.mjs?v=73';
-import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=73';
+import {exchangeTreasure} from './tickets.mjs?v=75';
+import {redeemTicket} from './state.mjs?v=75';
+import {bindTrade,renderTrade,closeTrade} from './trade-ui.mjs?v=75';
+import {FRIENDS,guestStatus,guestHelper,bradleyWalkContext,bradleyFirstWalkAvailable,tryGuestVisit,GUEST_ARRIVAL_MS,GUEST_ROLL_MS} from './visitors.mjs?v=75';
+import {fitRoomHeight} from './screen-fit.mjs?v=75';
+import {musicboxPlayer} from './musicbox.mjs?v=75';
+import {hungerCueSize,clampCueCenter,measureHungerRatio} from './need-cue.mjs?v=75';
+import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=75';
+import {CHARACTERS,meetCharacter} from './characters.mjs?v=75';
+import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=75';
+import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,shouldRefuseCare,refuseCare,total,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=75';
+import {CareScene,WALK_TIMING} from './scene3d.mjs?v=75';
+import {LegacyCareScene} from './legacy-scene.mjs?v=75';
+import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=75';
 const $=id=>document.getElementById(id), STORAGE='lighthouse-baby-care-v1';
 const legacy=!$('stage3d');const QUALITY_KEY='lighthouse-baby-quality-v1';let quality='high';try{if(localStorage.getItem(QUALITY_KEY)==='light')quality='light'}catch(_){}const test=null,preview=false;
 localizeDocument();
@@ -61,20 +64,20 @@ document.addEventListener('visibilitychange',()=>{bgm?.setVisible(!document.hidd
 window.addEventListener('pagehide',()=>bgm?.setVisible(false));
 window.addEventListener('pageshow',()=>{if(bgmEnabled&&bgm&&!document.hidden)unlockMusic();});
 
-function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=73').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
-function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=73').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
+function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=75').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
+function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=75').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
 function babble(){if(!barkContext||!babbleBuffers.length||barkContext.state!=='running')return;try{const src=barkContext.createBufferSource(),gain=barkContext.createGain();src.buffer=babbleBuffers[Math.floor(Math.random()*babbleBuffers.length)];bgm?.setDucked(true);src.onended=()=>bgm?.setDucked(false);gain.gain.value=.12;src.connect(gain).connect(barkContext.destination);src.start();}catch(_){}}
 function bark(){if(!barkContext||!barkBuffer||barkContext.state!=='running')return;try{const a=barkContext.createBufferSource(),gain=barkContext.createGain();a.buffer=barkBuffer;a.playbackRate.value=.94+Math.random()*.14;gain.gain.value=.20;a.connect(gain).connect(barkContext.destination);a.start();}catch(_){}}
 const chibiButton=$('callChibi');let chibiRevealed=false,chibiIdleSince=null,chibiEverRevealed=!!state.chibiCalledAt;
 function refreshChibi(){
- if(!chibiButton)return;
  const status=chibiStatus(state);scene?.setChibiVisit?.(status);
+ if(!chibiButton)return;
  const busy=!ready||document.hidden||walking||careBusy||!!scene?.chibiLeaving||!!scene?.guestLeaving||(activeCare&&performance.now()<careUntil);
  const gate=chibiCallGate(state,chibiIdleSince,Date.now(),busy),wasRevealed=chibiRevealed;
  chibiIdleSince=gate.idleSince;chibiRevealed=gate.revealed;
  if(!chibiUnlocked(state))chibiEverRevealed=false;
  else if(chibiRevealed||state.chibiCalledAt)chibiEverRevealed=true;
- const ongoing=chibiUnlocked(state)&&(status.phase!=='away'||status.cooldown>0||!!scene?.chibiLeaving);
+ const ongoing=status.phase!=='away'||status.cooldown>0||!!scene?.chibiLeaving;
  chibiButton.closest('.chibiCall').classList.toggle('hidden',!chibiRevealed&&!ongoing);
  chibiButton.classList.toggle('hidden',!chibiRevealed);
  if(chibiRevealed&&!wasRevealed){chibiButton.classList.remove('chibiPop');void chibiButton.offsetWidth;chibiButton.classList.add('chibiPop');}
@@ -105,7 +108,7 @@ function refresh({persist=true}={}){
  updateCharacterCount(state);$('title').textContent=en?natureName(state.nature)+' Lighthouse Baby':(adjective[state.nature]||state.nature+'な')+'灯台の赤ちゃん';$('treasureCount').textContent=total(state)+'/'+ITEMS.length;
  $('showTreasure')?.classList.toggle('hidden',total(state)===0);
  const nextDog=nextWalkDog(state);$('walk').setAttribute('aria-label',t('おさんぽ','Walk'));$('walk').title=t('おさんぽ','Walk');if(ready){scene.setToilet?.({due:toiletReady(state),dirty:state.toilet.dirty});scene.setBathDue?.(bathDue(state));scene.setNeeds(state.needs,nextDog,bradleyFirstWalkAvailable(state));}if($('clean'))$('clean').disabled=!ready||walking||careBusy||!state.toilet.dirty;
- refreshGuest();refreshChibi();if(!$('treasures').classList.contains('hidden'))renderTreasureBook(state);updateCues(true);if(persist)save();
+ refreshGuest();refreshChibi();renderTreasureBook(state);renderTrade();updateCues(true);if(persist)save();
 }
 const duration={feed:3200,play:2800,rest:4300,pet:1800,lamp:1550};
 function rejectCompetingCare(kind){
@@ -187,6 +190,12 @@ $('walk').addEventListener('click',()=>{if(walking||careBusy||!ready||chibiStatu
 });
 $('language')?.addEventListener('change',e=>{if(walking||careBusy){e.target.value=lang;return}if(!preview)save();changeLanguage(e.target.value)});
 bindTreasureBook(()=>state);
+const ticketBusy=()=>!ready||document.hidden||walking||careBusy||!!scene?.guestLeaving||!!scene?.chibiLeaving||!!(activeCare&&performance.now()<careUntil);
+bindTrade({
+ getState:()=>state,busy:ticketBusy,closeBook:closeTreasureBook,
+ exchange(itemId,id){if(!exchangeTreasure(state,itemId,id))return false;wakeLamp();refresh();return true;},
+ redeem(id){if(ticketBusy()||!redeemTicket(state,id))return false;wakeLamp();if(id==='chibi')unlockBark();announce(t('チケットでお友達を呼んだよ！','You called a friend with your ticket!'));refresh();return true;}
+});
 bindCharacterBook(()=>state);
 const qualitySettings=$('qualitySettings'),settings=$('settingsDialog');
 if(qualitySettings&&settings){
@@ -194,7 +203,7 @@ if(qualitySettings&&settings){
  for(const radio of settings.querySelectorAll('input[name="textureQuality"]'))radio.addEventListener('change',()=>{if(!radio.checked)return;quality=radio.value==='light'?'light':'high';scene.setTextureQuality?.(quality);try{localStorage.setItem(QUALITY_KEY,quality)}catch(_){};});
 }
 $('help').addEventListener('click',()=>$('helpDialog').showModal());
-$('reset').addEventListener('click',()=>{if(walking||careBusy||!ready)return;if(confirm(t('今までのお世話・たからもの・キャラ図鑑をリセットして、はじめから遊びますか？','Reset your care history, treasures and character collection, and start over?'))){state=initial();lastGuestArrival=0;scene?.setGuestVisit?.(guestStatus(state));activeCare=null;chibiIdleSince=null;chibiRevealed=false;chibiEverRevealed=false;scene.act('idle');setLampDozing(true);closeTreasureBook();closeCharacterBook();refresh()}});
+$('reset').addEventListener('click',()=>{if(walking||careBusy||!ready)return;if(confirm(t('今までのお世話・たからもの・キャラ図鑑をリセットして、はじめから遊びますか？','Reset your care history, treasures and character collection, and start over?'))){state=initial();lastGuestArrival=0;scene?.setGuestVisit?.(guestStatus(state));activeCare=null;chibiIdleSince=null;chibiRevealed=false;chibiEverRevealed=false;scene.act('idle');setLampDozing(true);closeTrade();closeTreasureBook();closeCharacterBook();refresh()}});
 function paused(){return !gameStarted||!ready||document.hidden}
 setInterval(()=>{
  if(paused())return;
