@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=104';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=104';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=104';
+import {cloneBradley} from './bradley.mjs?v=106';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=106';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=106';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -96,7 +96,7 @@ export const GuestMethods={
    // Finish the accepted care before playing the guest's departure.
    if(this.service?.guest)return;
    if(a&&!a.group.visible&&!this.guestLeaving){this.home.remove(a.group);this.guest=null;return;}
-   if(a&&a.group.visible&&!this.guestLeaving&&!this.service&&!this.bath&&!this.treasureShow&&this.mode==='home'){this.guestLeaving=now;this.guestExitFrom=a.group.position.clone();}
+   if(a&&a.group.visible&&!this.guestLeaving&&!this.service&&!this.bath&&!this.treasureShow&&this.mode==='home'&&!this.chibiLeaving&&!(this.chibiVisitId&&!this.chibiPresent)){this.guestLeaving=now;this.guestExitFrom=a.group.position.clone();}
    return;
   }
   if(!a||a.id!==status.id||a.at!==status.at){
@@ -151,7 +151,7 @@ export const GuestMethods={
    const f=smooth((e-1400)/4100),p=a.group.position;if(f<.53)p.copy(DOOR).lerp(ENTRY,f/.53);else p.copy(ENTRY).lerp(HOME,(f-.53)/.47);
    a.group.rotation.y=f<.53?Math.PI/2:2.2;this.guestPose(a,now,true);return;
   }
-  if(this.chibiDoor)this.chibiDoor.rotation.y=0;
+  if(this.chibiDoor&&!this.chibiLeaving&&!(this.chibiVisitId&&!this.chibiPresent))this.chibiDoor.rotation.y=0;
   a.group.visible=true;a.group.position.copy(HOME);a.group.rotation.y=turn(a.group.rotation.y,Math.atan2(this.lamp.group.position.x-HOME.x,this.lamp.group.position.z-HOME.z),Math.min(1,dt*5));
   this.guestPose(a,now,false,false);
   this.applyGuestChatGesture?.(a,now);

@@ -2,6 +2,7 @@
 // to any character. The tracker observes each visit; the saved history
 // decides whether the introductory explanation has already been displayed.
 const COPY={
+ 'care-nature':[['お世話で性格が変わるよ！','性格によって、おさんぽで見つけるたからものも変わるよ。'],['Care shapes the baby’s personality!','Different personalities find different treasures on walks.']],
  alf:[['アルフが来たよ！','おさんぽにいけるよ！'],['Alf is here!','You can go for a walk!']],
  rapunzel:[['ラプンツェルが来たよ！','おさんぽにいけるよ！'],['Rapunzel is here!','You can go for a walk!']],
  chibi:[['チビがきたよ！','いろんなこと一緒に楽しもう！'],['Chibby is here!','Let’s enjoy all sorts of things together!']],
@@ -32,12 +33,12 @@ export function createArrivalTracker(){
 export function createNoticeQueue(duration=4500){
  const queue=[];let current=null,remaining=0,last=null,wasBlocked=true;
  return {
-  push(id){if(current!==id&&!queue.includes(id))queue.push(id);},
+  push(id,priority=false){if(current!==id&&!queue.includes(id)){if(priority)queue.unshift(id);else queue.push(id);}},
   tick(now,blocked=false){
    if(last!==null&&!blocked&&!wasBlocked&&current)remaining-=Math.max(0,now-last);
    last=now;wasBlocked=blocked;
    if(blocked)return null;
-   if(!current||remaining<=0){current=queue.shift()||null;remaining=duration;}
+   if(!current||remaining<=0){current=queue.shift()||null;remaining=typeof duration==='function'?duration(current):duration;}
    return current;
   },
   // A completed interaction invalidates its earlier invitation. It must not

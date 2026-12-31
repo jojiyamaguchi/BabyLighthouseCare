@@ -1,19 +1,19 @@
-import {careShot} from './care-camera.mjs?v=104';
-import {drowsyExpression} from './need-cue.mjs?v=104';
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=104';
-import {t} from './i18n.mjs?v=104';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=104';
-import {BathMethods} from './bath.mjs?v=104';
+import {careShot} from './care-camera.mjs?v=106';
+import {drowsyExpression} from './need-cue.mjs?v=106';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=106';
+import {t} from './i18n.mjs?v=106';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=106';
+import {BathMethods} from './bath.mjs?v=106';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=104';
-import {needStage} from './state.mjs?v=104';
-import {applyPlush} from './plush.mjs?v=104';
-import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=104';
-import {makeBradleyTemplate} from './bradley.mjs?v=104';
-import {GuestChatMethods} from './guest-chat.mjs?v=104';
-import {GuestMethods} from './guest3d.mjs?v=104';
-import {LivingMethods} from './life3d.mjs?v=104';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=106';
+import {needStage} from './state.mjs?v=106';
+import {applyPlush} from './plush.mjs?v=106';
+import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=106';
+import {makeBradleyTemplate} from './bradley.mjs?v=106';
+import {GuestChatMethods} from './guest-chat.mjs?v=106';
+import {GuestMethods} from './guest3d.mjs?v=106';
+import {LivingMethods} from './life3d.mjs?v=106';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -340,6 +340,7 @@ export class CareScene {
  const aspect=this.camera.aspect||1;let pos,target,span,minHeight;const care=careShot(this);
  if(this.mode==='walk'){pos=V(4,7.7,15);target=V(0,1.65,.35);span=12.6;}
  else if(this.treasureCamera){({pos,target,span}=this.treasureCamera);}
+ else if(this.chibiCamera&&this.chibiVisitId&&!this.chibiPresent){({pos,target,span}=this.chibiCamera);}
  else if(care){({pos,target,span,minHeight}=care);}
  else if(this.bathCamera){({pos,target,span}=this.bathCamera);}
  else if(this.chibiCamera){({pos,target,span}=this.chibiCamera);}

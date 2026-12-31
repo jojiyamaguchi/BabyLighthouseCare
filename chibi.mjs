@@ -1,6 +1,7 @@
-import {buildWindowCoast} from './window-coast.mjs?v=104';
+import {buildWindowCoast} from './window-coast.mjs?v=106';
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=104';
+import {CHIBI_EXIT_MS} from './state.mjs?v=106';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=106';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
@@ -48,7 +49,7 @@ export const ChibiMethods={
    const different=this.chibiVisitId!==status.id;
    this.chibiVisitId=status.id;this.chibiStart=now-status.elapsed;this.chibiEnd=this.chibiStart+ENTRY+180000;
    if(different){this.chibiLeaving=0;this.chibiPresent=status.elapsed>=ENTRY;this.chibi.group.position.set(-5.6,.022,2.6);this.chibi.group.rotation.y=Math.PI/2;this.chibiNextBark=now+5000;this.chibiBarkUntil=0;this.chibiMotion='';this.chibiEnteredBark=false;}
-  }else if(this.chibiPlayInProgress())return;
+  }else if(this.chibiPlayInProgress()||this.guestLeaving||(this.guest&&now-this.guestStart<GUEST_ARRIVAL_MS))return;
   else if(this.chibiVisitId&&this.chibiPresent&&!this.chibiLeaving&&this.mode==='home'){
    this.chibiLeaving=now;this.chibiPresent=false;this.chibiExitFrom=this.chibi.group.position.clone();
   }else if(this.chibiVisitId&&!this.chibiPresent&&!this.chibiLeaving&&this.mode==='home'){
@@ -153,7 +154,7 @@ export const ChibiMethods={
    }return;
   }
   this.chibiPresent=true;this.chibiDoor.rotation.y=0;a.group.visible=true;
-  if(now>this.chibiEnd&&!this.chibiLeaving&&!this.chibiPlayInProgress()){this.chibiPresent=false;this.chibiLeaving=now;this.chibiExitFrom=p.clone();return}
+  if(now>this.chibiEnd&&!this.chibiLeaving&&!this.chibiPlayInProgress()&&!this.guestLeaving&&!(this.guest&&now-this.guestStart<GUEST_ARRIVAL_MS)){this.chibiPresent=false;this.chibiLeaving=now;this.chibiExitFrom=p.clone();return}
   const b=this.babyBase||this.baby.home,t=now/1000,care=s?.phase==='care'?s.kind:null;
   if(care==='rest'){
    const goal=V(2.95,.022,4.30);
@@ -162,7 +163,7 @@ export const ChibiMethods={
   if(care==='book'||care==='feed'){
    // Sit/stand next to the baby, not on its feet. Face the book or the individual's bowl.
    const side=b.x>2?-1:1,goal=V(clamp(b.x+side*1.55,-4.5,5.5),.022,clamp(b.z-.05,-3.0,3.6));
-   if(this.chibiMove(goal,dt,4.7)){let look=care==='book'?this.lamp.group.position:V(goal.x,.02,goal.z+.64);this.chibiLook(look,dt);this.chibiPose(now,care==='feed'?'food':'idle');
+   if(this.chibiMove(goal,dt,4.7)){let look=care==='book'?(s.guest&&this.guest?this.guest.group.position:this.lamp.group.position):V(goal.x,.02,goal.z+.64);this.chibiLook(look,dt);this.chibiPose(now,care==='feed'?'food':'idle');
     if(care==='feed'){this.chibiBowl.visible=true;this.chibiBowl.position.set(p.x+.63*Math.sin(a.group.rotation.y),.045,p.z+.63*Math.cos(a.group.rotation.y));const progress=clamp((now-s.at)/Math.max(1,this.poseDuration),0,1);for(const [i,k] of this.chibiBowl.userData.kibble.entries())k.visible=i>progress*18;}
    }else this.chibiPose(now,'run');return;
   }
