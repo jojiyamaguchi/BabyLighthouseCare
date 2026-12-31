@@ -1,6 +1,7 @@
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=99';
+import {CHIBI_PLAY_MS} from './chibi.mjs?v=101';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=101';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=99';
+import {needStage} from './state.mjs?v=101';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -164,6 +165,7 @@ export const LivingMethods={
   const delta=V(this.goal.x-this.babyBase.x,0,this.goal.z-this.babyBase.z),d=delta.length();
   if(d>.065){const speed=intent==='window'?.86:intent==='sleepWander'?.63:.85;const step=Math.min(d,speed*dt);this.babyBase.addScaledVector(delta,step/d);this.babyYaw=turn(this.babyYaw,Math.atan2(delta.x,delta.z),Math.min(1,dt*7));this.walkingBaby=true;}
   else if(intent==='happy')this.faceCamera(dt);
+  else if(intent==='hold'&&this.service?.chibiPlay){this.babyYaw=turn(this.babyYaw,.75,Math.min(1,dt*8));}
   else if(intent==='hold'&&this.service&&['feed','play'].includes(this.service.kind))this.faceCamera(dt);
   else if(intent==='hold'&&this.service?.kind==='book'&&this.service.phase==='care'){const l=(this.service?.guest?this.guest:this.lamp).group.position;this.babyYaw=turn(this.babyYaw,Math.atan2(l.x-this.babyBase.x,l.z-this.babyBase.z),Math.min(1,dt*8));this.seated=true;}
   else if(intent==='toilet')this.faceCamera(dt);
@@ -180,7 +182,7 @@ export const LivingMethods={
   if(!this.livingReady)this.initLiving();if(this.service||this.mode==='walk'||this.toiletDoing)return false;
   this.detachWaitingBaby();this.pose='idle';this.poseStart=now;this.poseDuration=0;
   const wasStanding=this.interruptGuestChat?.()||false;
-  const spot=this.babyBase.clone();this.service={kind,phase:wasStanding?'fetch':'rise',at:now,babySpot:spot,route:[]};this.goalKey='';
+  const chibiPlay=kind==='play'&&this.chibiPresent&&!this.chibiLeaving;const spot=chibiPlay?V(-1.65,.065,.90):this.babyBase.clone();this.service={kind,phase:wasStanding?'fetch':'rise',at:now,babySpot:spot,route:[],chibiPlay};this.goalKey='';
   const gate=V(2.95,.045,.7);
   this.service.route=kind==='book'?[CHAIR_APPROACH.clone(),gate,V(-2.6,.045,.8),V(-4.4,.045,-1.05),BOOK_PICK.clone()]:kind==='play'?[CHAIR_APPROACH.clone(),gate,V(-2.7,.045,1.65),V(BALL.x+.45,.045,BALL.z-.35)]:[CHAIR_APPROACH.clone(),gate,V(6.8,.045,1.0),EXIT.clone()];
   if(wasStanding)this.service.route.shift();
@@ -197,6 +199,7 @@ export const LivingMethods={
   // Approach from the open aisle side, never through the cushion or toy basket.
   const delivery=V(b.x+(b.x<0?.95:-.95),.045,b.z+.4);
   if(s.kind==='rest')delivery.set(2.93,.045,3.24);
+  if(s.chibiPlay)delivery.set(b.x-1.10,.045,b.z-.53);
   if(s.kind==='clean')delivery.set(-3.04,.045,-3.40);
   delivery.x=clamp(delivery.x,-4.9,5.1);delivery.z=clamp(delivery.z,-3.45,3.65);
   s.delivery=delivery;
@@ -229,12 +232,12 @@ export const LivingMethods={
   }else if(s.phase==='outside'&&now-s.at>420){
    this.carried[s.kind].visible=true;lamp.group.visible=true;s.phase='deliver';s.route=this.deliveryRoute(s);
   }else if(s.phase==='deliver'&&this.moveLamp(s.route,dt)){
-   if(s.kind==='rest'&&dist(this.babyBase,BED)>.20){
+   if((s.kind==='rest'&&dist(this.babyBase,BED)>.20)||(s.chibiPlay&&dist(this.babyBase,s.babySpot)>.12)){
     const b=this.babyBase,p=lamp.group.position;lamp.group.rotation.y=turn(lamp.group.rotation.y,Math.atan2(b.x-p.x,b.z-p.z),Math.min(1,dt*12));
     this.setClip(lamp,'Idle');return;
    }
    s.phase='care';s.at=now;this.carried[s.kind].visible=false;
-   this.pose=s.kind;this.poseStart=now;this.poseDuration={feed:3200,play:3000,rest:NAP_TIMING.total,clean:2000,book:6200}[s.kind];
+   this.pose=s.kind;this.poseStart=now;this.poseDuration={feed:3200,play:s.chibiPlay?CHIBI_PLAY_MS:3000,rest:NAP_TIMING.total,clean:2000,book:6200}[s.kind];
    if(s.kind==='rest'){s.napDreams=makeDreamEvents();s.napRetreatFrom=lamp.group.position.clone();}
    const look=s.kind==='clean'?TOILET:this.babyBase;lamp.group.rotation.y=Math.atan2(look.x-lamp.group.position.x,look.z-lamp.group.position.z);
    this.setClip(lamp,'Idle');

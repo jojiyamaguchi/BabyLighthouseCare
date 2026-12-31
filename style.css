@@ -480,3 +480,9 @@ h1, h2, h3, button, .startBrand, .bookKicker, .nature b,
 @keyframes arrivalNoticeIn{from{opacity:0;transform:translate(-50%,-8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .treasureDiscovery{background:linear-gradient(140deg,#fff8d9,#f7e3a8);color:#825b27;border:1px solid #d7bd76;box-shadow:0 2px 4px #8a702b1a;border-radius:12px;margin:10px 0 7px;padding:10px 12px;font-size:clamp(1rem,4vw,1.25rem);font-weight:800;text-align:center}
 @media(prefers-reduced-motion:reduce){.arrivalNotice.noticePop{animation:none}}
+
+#babyHit.chibiRally .babyToy{display:none!important}
+#babyHit.chibiRally .babyRoot{animation:none}
+#babyHit.chibiRally .babyLeftArm,#babyHit.chibiRally .babyRightArm{animation:none}
+#babyHit.chibiRally.rallyPush .babyRoot{transform-origin:130px 250px;transform:rotate(5deg)}
+#babyHit.chibiRally.rallyPush .babyLeftArm,#babyHit.chibiRally.rallyPush .babyRightArm{display:inline;opacity:1}

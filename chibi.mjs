@@ -1,11 +1,22 @@
-import {buildWindowCoast} from './window-coast.mjs?v=99';
+import {buildWindowCoast} from './window-coast.mjs?v=101';
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=99';
+import {CHIBI_EXIT_MS} from './state.mjs?v=101';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
 const angle=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const ENTRY=6000;
+export const CHIBI_PLAY_MS=10000;
+export function chibiPlayFrame(elapsed){
+ const cycle=Math.min(1,Math.floor(Math.max(0,elapsed)/5000)),t=clamp((elapsed-cycle*5000)/1000,0,5);
+ if(t<.50)return {phase:'push',cycle,t,travel:0,push:smooth(t/.5)};
+ if(t<1.80){const u=smooth((t-.50)/1.30);return {phase:'out',cycle,t,travel:u,push:1-smooth((t-.50)/.38)};}
+ if(t<3.05)return {phase:'orbit',cycle,t,travel:1,push:0};
+ if(t<3.40)return {phase:'nudge',cycle,t,travel:1,push:0};
+ if(t<4.65)return {phase:'back',cycle,t,travel:1-smooth((t-3.40)/1.25),push:smooth((t-4.25)/.40)*.75};
+ return {phase:'receive',cycle,t,travel:0,push:.75*(1-smooth((t-4.65)/.35))};
+}
+
 const flat=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 function node(model,name){return model.getObjectByName(name)}
 export const ChibiMethods={
@@ -37,7 +48,8 @@ export const ChibiMethods={
    const different=this.chibiVisitId!==status.id;
    this.chibiVisitId=status.id;this.chibiStart=now-status.elapsed;this.chibiEnd=this.chibiStart+ENTRY+180000;
    if(different){this.chibiLeaving=0;this.chibiPresent=status.elapsed>=ENTRY;this.chibi.group.position.set(-5.6,.022,2.6);this.chibi.group.rotation.y=Math.PI/2;this.chibiNextBark=now+5000;this.chibiBarkUntil=0;this.chibiMotion='';this.chibiEnteredBark=false;}
-  }else if(this.chibiVisitId&&this.chibiPresent&&!this.chibiLeaving&&this.mode==='home'){
+  }else if(this.chibiPlayInProgress())return;
+  else if(this.chibiVisitId&&this.chibiPresent&&!this.chibiLeaving&&this.mode==='home'){
    this.chibiLeaving=now;this.chibiPresent=false;this.chibiExitFrom=this.chibi.group.position.clone();
   }else if(this.chibiVisitId&&!this.chibiPresent&&!this.chibiLeaving&&this.mode==='home'){
    this.chibiVisitId=0;this.chibi.group.visible=false;this.chibiCamera=null;this.chibiDoor.rotation.y=0;
@@ -82,6 +94,37 @@ export const ChibiMethods={
  endChibiWalk(now){if(!this.chibiWalking||!this.chibi)return;const a=this.chibi;this.home.add(a.group);a.group.position.set(-1.65,.022,1.35);this.chibiWalking=false;
   if(now>=this.chibiEnd){this.chibiLeaving=now;this.chibiExitFrom=a.group.position.clone();this.chibiPresent=false;}else{this.chibiPresent=true;a.group.visible=true;}
  },
+ chibiPlayInProgress(){const s=this.service;return !!s?.chibiPlay&&['rise','fetch','deliver','care'].includes(s.phase);},
+ updateChibiBallPlay(now,dt,s){
+  const b=this.babyBase,ball=this.chibiBall,a=this.chibi;
+  // The whole game is played on one open patch of rug. Start and finish
+  // just in front of the baby; the ball remains the same visible object.
+  const start=V(b.x+.79,.25,b.z+.57),finish=V(b.x+3.25,.25,b.z+.68);
+  const f=chibiPlayFrame(now-s.at),next=start.clone().lerp(finish,f.travel);
+  if(s.ballPrevious){const d=next.clone().sub(s.ballPrevious),distance=Math.hypot(d.x,d.z);
+   if(distance>.00001)ball.rotateOnWorldAxis(V(d.z,0,-d.x).normalize(),distance/.25);
+  }else ball.rotation.set(0,0,0);
+  s.ballPrevious=next.clone();ball.position.copy(next);ball.visible=true;this.toy.visible=false;
+  let goal;
+  if(f.phase==='orbit'){
+   // Scurry around the stalled ball, ending on its far side ready to nudge.
+   const angle=-Math.PI*.32+Math.PI*2.32*smooth((f.t-1.80)/1.25);
+   goal=V(next.x+.82*Math.cos(angle),.022,next.z+.82*Math.sin(angle));
+  }else if(f.phase==='nudge'){
+   goal=V(next.x+.66,.022,next.z);
+  }else if(f.phase==='back'||f.phase==='receive'){
+   goal=V(Math.max(b.x+1.83,next.x+.72),.022,next.z-.72);
+  }else{
+   goal=V(next.x+.50+.16*Math.sin(f.t*15),.022,next.z-.90+.13*Math.sin(f.t*18));
+  }
+  this.chibiMove(goal,dt,6.4);this.chibiLook(next,dt);this.chibiPose(now,'ball');
+  if(f.phase==='nudge'){a.body.rotateX(.46*Math.sin(Math.PI*clamp((f.t-3.05)/.35,0,1)));a.body.position.y-=.035;}
+  // Face the playing area from the front, with both actors and the floor
+  // continuously visible. Keep the camera stationary throughout the rally.
+  const target=V(b.x+1.65,1.15,b.z+.43);
+  this.chibiCamera={target,pos:target.clone().add(V(.6,5.7,11)),span:7.8};
+  s.ballFrame=f;
+ },
  updateChibiHome(now,dt){
   const a=this.chibi;if(!a)return;const p=a.group.position,elapsed=now-(this.chibiStart||0),s=this.service;
   this.chibiCamera=null;this.chibiBowl.visible=this.chibiBall.visible=false;for(const {o,z} of this.windowScenery||[])o.position.z=z;
@@ -110,7 +153,7 @@ export const ChibiMethods={
    }return;
   }
   this.chibiPresent=true;this.chibiDoor.rotation.y=0;a.group.visible=true;
-  if(now>this.chibiEnd&&!this.chibiLeaving){this.chibiPresent=false;this.chibiLeaving=now;this.chibiExitFrom=p.clone();return}
+  if(now>this.chibiEnd&&!this.chibiLeaving&&!this.chibiPlayInProgress()){this.chibiPresent=false;this.chibiLeaving=now;this.chibiExitFrom=p.clone();return}
   const b=this.babyBase||this.baby.home,t=now/1000,care=s?.phase==='care'?s.kind:null;
   if(care==='rest'){
    const goal=V(2.95,.022,4.30);
@@ -123,9 +166,10 @@ export const ChibiMethods={
     if(care==='feed'){this.chibiBowl.visible=true;this.chibiBowl.position.set(p.x+.63*Math.sin(a.group.rotation.y),.045,p.z+.63*Math.cos(a.group.rotation.y));const progress=clamp((now-s.at)/Math.max(1,this.poseDuration),0,1);for(const [i,k] of this.chibiBowl.userData.kibble.entries())k.visible=i>progress*18;}
    }else this.chibiPose(now,'run');return;
   }
-  if(care==='play'){
-   const f=(now-s.at)/1000,r=1.42,goal=V(clamp(b.x+r*Math.cos(f*4.5),-4.6,5.0),.022,clamp(b.z+r*Math.sin(f*4.5),-2.8,3.8));
-   this.chibiMove(goal,dt,5.6);this.chibiPose(now,'ball');this.toy.visible=false;const k=.5+.5*Math.sin(f*5.1);this.chibiBall.visible=true;this.chibiBall.position.set(lerp(b.x,p.x,k),.23+.48*Math.abs(Math.sin(f*5.1)),lerp(b.z,p.z,k));return;
+  if(care==='play'&&s.chibiPlay){this.updateChibiBallPlay(now,dt,s);return;}
+  if(s?.chibiPlay&&['rise','fetch','deliver'].includes(s.phase)){
+   const goal=V(s.babySpot.x+1.24,.022,s.babySpot.z-.33);
+   const waiting=this.chibiMove(goal,dt,5.2);this.chibiLook(s.babySpot,dt);this.chibiPose(now,waiting?'idle':'run');return;
   }
   if(this.chibiBarkUntil>now&&!(s&&s.kind==='rest')){this.chibiLook(b,dt);this.chibiPose(now,'bark');return}
   // Interleave uncoordinated zigzag laps, circular running around the baby,

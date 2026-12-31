@@ -1,8 +1,9 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=99';
-import {NAP_TIMING} from './nap-timing.mjs?v=99';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=99';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=99';
-import {needStage} from './state.mjs?v=99';
+import {CHIBI_PLAY_MS,chibiPlayFrame} from './chibi.mjs?v=101';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=101';
+import {NAP_TIMING} from './nap-timing.mjs?v=101';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=101';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=101';
+import {needStage} from './state.mjs?v=101';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -57,6 +58,7 @@ export class LegacyCareScene{
  }
  setChibiVisit(status){
   const g=this.chibi2d;if(!g)return;
+  if(this.legacyChibiRally)return;
   if(status.phase==='away'){
    if(this.chibiVisitId&&!this.chibiLeaving){
     const id=this.chibiVisitId;this.chibiLeaving=true;g.classList.add('chibiLegacyExit');g.classList.remove('chibiLegacyBounce');
@@ -82,6 +84,27 @@ export class LegacyCareScene{
   if(status.phase==='visiting'&&this.mode==='home'&&performance.now()>=this.until){$('lampHit').setAttribute('transform','translate(740 345)');$('lampHit').classList.add('guestChatLamp');g.classList.add('guestChatFriend');}
 
  }
+ beginLegacyChibiRally(){
+  const baby=$('babyHit'),floor=$('legacyFloorBall'),ns='http://www.w3.org/2000/svg';
+  const ball=document.createElementNS(ns,'image');ball.setAttribute('href',document.querySelector('[data-action="play"] img').src);
+  ball.setAttribute('width','38');ball.setAttribute('height','36');ball.setAttribute('class','hidden');
+  $('inside').append(ball);floor?.classList.add('hidden');baby.classList.add('chibiRally');
+  const rally=this.legacyChibiRally={ball,start:performance.now()+1000};
+  const update=now=>{
+   if(this.legacyChibiRally!==rally)return;
+   if(now<rally.start){requestAnimationFrame(update);return;}
+   const elapsed=now-rally.start;if(elapsed>=CHIBI_PLAY_MS){ball.remove();floor?.classList.remove('hidden');baby.classList.remove('chibiRally','rallyPush');this.legacyChibiRally=null;return;}
+   const f=chibiPlayFrame(elapsed),x=530+205*f.travel,y=548+8*f.travel;
+   ball.classList.remove('hidden');ball.setAttribute('x',x-19);ball.setAttribute('y',y-18);ball.setAttribute('transform','rotate('+(-f.travel*205/18*180/Math.PI)+' '+x+' '+y+')');
+   let dx,dy;if(f.phase==='orbit'){const angle=-Math.PI*.32+Math.PI*2.32*Math.min(1,Math.max(0,(f.t-1.80)/1.25));dx=65*Math.cos(angle);dy=24*Math.sin(angle);}
+   else if(f.phase==='nudge'){dx=55;dy=10;}
+   else if(f.phase==='back'||f.phase==='receive'){dx=Math.max(95,56+530-x);dy=-38;}
+   else{dx=47+10*Math.sin(f.t*15);dy=-39+8*Math.sin(f.t*18);}
+   this.chibi2d.classList.remove('hidden');this.chibi2d.setAttribute('transform','translate('+(x+dx)+' '+(y+dy+10)+')');
+   baby.classList.toggle('rallyPush',f.push>.2);requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+ }
  guestVisible(){return !!this.guestId&&!$('guest')?.classList.contains('hidden')}
  setView(){} 
  act(kind,helper=null){$('babyHit').dataset.drowsy='0';$('lampHit')?.classList.remove('guestChatLamp');$('guest')?.classList.remove('guestChatFriend');if(kind==='bath'){
@@ -101,7 +124,7 @@ export class LegacyCareScene{
   this.pose='clean';this.until=performance.now()+2500;const lamp=$('lampHit');lamp.setAttribute('transform','translate(90 405)');
   setTimeout(()=>{this.hooks.onCleaned?.();$('legacyPoop')?.classList.add('hidden');},1400);
   setTimeout(()=>{lamp.setAttribute('transform','translate(690 369)');this.hooks.onCareComplete?.('clean');},2500);return;
- }this.pose=kind;this.until=performance.now()+({feed:4500,play:4200,rest:NAP_TIMING.total+1700,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);
+ }this.pose=kind;const chibiPlay=kind==='play'&&this.chibiVisitId&&!this.chibiLeaving&&this.chibi2d?.classList.contains('chibiLegacyBounce');this.until=performance.now()+({feed:4500,play:chibiPlay?CHIBI_PLAY_MS+1000:4200,rest:NAP_TIMING.total+1700,book:6500,pet:1800,lamp:1550,noWalk:1500}[kind]||1300);if(chibiPlay)this.beginLegacyChibiRally();
  if(kind==='lamp')petLamp();else if(['feed','play','rest','book'].includes(kind)){
   const lamp=helper&&this.guestId===helper?$('guest'):$('lampHit'),isGuest=lamp.id==='guest';lamp.setAttribute('transform',['play','book'].includes(kind)?'translate(100 385)':isGuest?'translate(1020 375)':'translate(920 375)');
   setTimeout(()=>{lamp.setAttribute('transform',isGuest?'translate(515 352)':'translate(535 401)');actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)},1000);

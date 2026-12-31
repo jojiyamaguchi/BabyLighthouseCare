@@ -1,18 +1,18 @@
-import {drowsyExpression} from './need-cue.mjs?v=99';
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=99';
-import {t} from './i18n.mjs?v=99';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=99';
-import {BathMethods} from './bath.mjs?v=99';
+import {drowsyExpression} from './need-cue.mjs?v=101';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=101';
+import {t} from './i18n.mjs?v=101';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=101';
+import {BathMethods} from './bath.mjs?v=101';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=99';
-import {needStage} from './state.mjs?v=99';
-import {applyPlush} from './plush.mjs?v=99';
-import {ChibiMethods} from './chibi.mjs?v=99';
-import {makeBradleyTemplate} from './bradley.mjs?v=99';
-import {GuestChatMethods} from './guest-chat.mjs?v=99';
-import {GuestMethods} from './guest3d.mjs?v=99';
-import {LivingMethods} from './life3d.mjs?v=99';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=101';
+import {needStage} from './state.mjs?v=101';
+import {applyPlush} from './plush.mjs?v=101';
+import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=101';
+import {makeBradleyTemplate} from './bradley.mjs?v=101';
+import {GuestChatMethods} from './guest-chat.mjs?v=101';
+import {GuestMethods} from './guest3d.mjs?v=101';
+import {LivingMethods} from './life3d.mjs?v=101';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -359,7 +359,7 @@ export class CareScene {
  if(torso){torso.scale.set(1+.008*Math.sin(t*2.3),1-.012*Math.sin(t*2.3),1+.008*Math.sin(t*2.3));torso.rotation.z=0;torso.rotation.x=0;}
  let headX=0,headY=0,headZ=.035*Math.sin(t*1.1),reach=0,shut=false;
  if(!riding){root.position.copy(this.babyBase||this.baby.home);root.rotation.set(0,this.babyYaw??this.baby.yaw,0);}
- this.sandwich.visible=pose==='feed'&&progress>.08&&progress<.84;this.toy.visible=pose==='play';this.blanket.visible=pose==='rest'&&progress>.28&&progress<.96&&!this.service?.blanketPicked;
+ this.sandwich.visible=pose==='feed'&&progress>.08&&progress<.84;this.toy.visible=pose==='play'&&!this.service?.chibiPlay;this.blanket.visible=pose==='rest'&&progress>.28&&progress<.96&&!this.service?.blanketPicked;
  if(this.bedPillow){this.bedPillow.scale.y=1;this.bedPillow.position.y=.39;}
  if(pose==='noWalk'){
  const wave=Math.sin(progress*Math.PI*6);headY=.62*wave*ease;headZ=.10*wave*ease;headX=-.10*ease;
@@ -368,7 +368,10 @@ export class CareScene {
  }
  if(pose==='pet'){headZ=.17*Math.sin(t*8)*ease;headX=.10*ease;shut=true;root.position.y+=.12*Math.abs(Math.sin(t*6))*ease}
  if(pose==='feed'){reach=ease;headX=.14+.06*Math.sin(t*12)*ease;shut=Math.sin(t*9)>.65;this.sandwich.scale.setScalar(1-.55*smooth((progress-.18)/.66));this.sandwich.position.set(0,1.03+.16*Math.sin(t*6),.67)}
- if(pose==='play'){reach=ease*.95;root.position.y+=.43*Math.abs(Math.sin(t*7))*ease;root.rotation.z=.09*Math.sin(t*7)*ease;headZ=.10*Math.sin(t*7);this.toy.position.y=.25+.55*Math.abs(Math.sin(t*7+1))}
+ if(pose==='play'){
+  if(this.service?.chibiPlay){const f=chibiPlayFrame(elapsed);reach=f.push;headX=.10+.23*f.push;headY=.20+.10*f.travel;root.rotation.x=.16*f.push;root.position.y+=.015*Math.sin(t*6);headZ=.045*Math.sin(t*4);}
+  else{reach=ease*.95;root.position.y+=.43*Math.abs(Math.sin(t*7))*ease;root.rotation.z=.09*Math.sin(t*7)*ease;headZ=.10*Math.sin(t*7);this.toy.position.y=.25+.55*Math.abs(Math.sin(t*7+1));}
+ }
  if(pose==='toilet'){
   const effort=smooth(progress*5)*smooth((1-progress)*5);
   headX=.20*effort;headZ=.055*Math.sin(t*15)*effort;shut=effort>.25;
@@ -434,7 +437,7 @@ export class CareScene {
  this.updateMouth(now,pose,sleepy.yawn>.30);
  if(head){head.quaternion.copy(this.headRest);head.rotateX(headX);head.rotateY(headY);head.rotateZ(headZ)}
  for(let i=0;i<this.arms.length;i++){let a=this.arms[i];a.matrixAutoUpdate=true;a.quaternion.copy(this.armRest[i]);const s=reach>.001?Math.max(.0001,reach):.0001;a.scale.setScalar(s);if(this.bookReaching){const sign=i===0?1:-1;a.rotateY(sign*.55);a.rotateZ(-sign*(1.03+.12*Math.sin(t*5.8)));a.rotateX(-.25);}
- if(pose==='feed')a.rotateY((i===0?1:-1)*.90);if(pose==='play')a.rotateZ((i===0?-1:1)*.45*Math.sin(t*8))}
+ if(pose==='feed')a.rotateY((i===0?1:-1)*.90);if(pose==='play'){if(this.service?.chibiPlay){a.rotateX(-.54);a.rotateY((i===0?1:-1)*.42);}else a.rotateZ((i===0?-1:1)*.45*Math.sin(t*8));}}
  const blink=shut||(this.seated&&!riding?(t%1.05)>.87:(t%5.2)>5.06);for(let e of this.eyes)e.scale.y=pose==='rest'?napEyeOpen(progress):blink?.09:sleepy.eyes;
  for(let i=0;i<this.feet.length;i++){let f=this.feet[i];f.quaternion.copy(this.footRest[i]);if(!riding&&this.walkingBaby)f.rotateX(.28*Math.sin(t*10+i*2*Math.PI/3));if(!riding&&this.seated&&pose!=='rest')f.rotateX(i===2?.35:-.39);}
  }
