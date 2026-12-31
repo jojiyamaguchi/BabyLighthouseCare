@@ -1,9 +1,9 @@
-import {CHIBI_PLAY_MS,chibiPlayFrame} from './chibi.mjs?v=101';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=101';
-import {NAP_TIMING} from './nap-timing.mjs?v=101';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=101';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=101';
-import {needStage} from './state.mjs?v=101';
+import {CHIBI_PLAY_MS,chibiPlayFrame} from './chibi.mjs?v=102';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=102';
+import {NAP_TIMING} from './nap-timing.mjs?v=102';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=102';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=102';
+import {needStage} from './state.mjs?v=102';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();

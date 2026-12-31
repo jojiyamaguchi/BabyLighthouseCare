@@ -1,6 +1,6 @@
-import {buildWindowCoast} from './window-coast.mjs?v=101';
+import {buildWindowCoast} from './window-coast.mjs?v=102';
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=101';
+import {CHIBI_EXIT_MS} from './state.mjs?v=102';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
