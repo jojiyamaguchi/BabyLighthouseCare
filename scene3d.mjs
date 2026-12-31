@@ -1,17 +1,17 @@
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=78';
-import {t} from './i18n.mjs?v=78';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=78';
-import {BathMethods} from './bath.mjs?v=78';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=79';
+import {t} from './i18n.mjs?v=79';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=79';
+import {BathMethods} from './bath.mjs?v=79';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=78';
-import {needStage} from './state.mjs?v=78';
-import {applyPlush} from './plush.mjs?v=78';
-import {ChibiMethods} from './chibi.mjs?v=78';
-import {makeBradleyTemplate} from './bradley.mjs?v=78';
-import {GuestChatMethods} from './guest-chat.mjs?v=78';
-import {GuestMethods} from './guest3d.mjs?v=78';
-import {LivingMethods} from './life3d.mjs?v=78';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=79';
+import {needStage} from './state.mjs?v=79';
+import {applyPlush} from './plush.mjs?v=79';
+import {ChibiMethods} from './chibi.mjs?v=79';
+import {makeBradleyTemplate} from './bradley.mjs?v=79';
+import {GuestChatMethods} from './guest-chat.mjs?v=79';
+import {GuestMethods} from './guest3d.mjs?v=79';
+import {LivingMethods} from './life3d.mjs?v=79';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -342,7 +342,7 @@ export class CareScene {
  if(torso){torso.scale.set(1+.008*Math.sin(t*2.3),1-.012*Math.sin(t*2.3),1+.008*Math.sin(t*2.3));torso.rotation.z=0;torso.rotation.x=0;}
  let headX=0,headY=0,headZ=.035*Math.sin(t*1.1),reach=0,shut=false;
  if(!riding){root.position.copy(this.babyBase||this.baby.home);root.rotation.set(0,this.babyYaw??this.baby.yaw,0);}
- this.sandwich.visible=pose==='feed'&&progress>.08&&progress<.84;this.toy.visible=pose==='play';this.blanket.visible=pose==='rest'&&progress>.28&&progress<.86;
+ this.sandwich.visible=pose==='feed'&&progress>.08&&progress<.84;this.toy.visible=pose==='play';this.blanket.visible=pose==='rest'&&progress>.28&&progress<.96&&!this.service?.blanketPicked;
  if(this.bedPillow){this.bedPillow.scale.y=1;this.bedPillow.position.y=.39;}
  if(pose==='noWalk'){
  const wave=Math.sin(progress*Math.PI*6);headY=.62*wave*ease;headZ=.10*wave*ease;headX=-.10*ease;

@@ -1,7 +1,7 @@
-import {t,en,CHARACTER_EN,rarityName,treasureName} from './i18n.mjs?v=78';
-import {CHARACTERS} from './characters.mjs?v=78';
-import {ITEMS,RARITIES,canRedeemTicket} from './state.mjs?v=78';
-import {TICKET_IDS,TICKET_GROUPS,exchangeable,ticketChoices,ticketCount} from './tickets.mjs?v=78';
+import {t,en,CHARACTER_EN,rarityName,treasureName} from './i18n.mjs?v=79';
+import {CHARACTERS} from './characters.mjs?v=79';
+import {ITEMS,RARITIES,canRedeemTicket} from './state.mjs?v=79';
+import {TICKET_IDS,TICKET_GROUPS,exchangeable,ticketChoices,ticketCount} from './tickets.mjs?v=79';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const name=id=>en?CHARACTER_EN[id]?.name:CHARACTERS.find(c=>c.id===id)?.name;

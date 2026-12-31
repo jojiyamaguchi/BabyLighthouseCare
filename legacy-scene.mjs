@@ -1,8 +1,8 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=78';
-import {NAP_TIMING} from './nap-timing.mjs?v=78';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=78';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=78';
-import {needStage} from './state.mjs?v=78';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=79';
+import {NAP_TIMING} from './nap-timing.mjs?v=79';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=79';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=79';
+import {needStage} from './state.mjs?v=79';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -113,6 +113,13 @@ export class LegacyCareScene{
     lamp.setAttribute('transform','translate(100 335)');
     setTimeout(()=>{book.remove();lamp.setAttribute('transform','translate(675 335)');},1500);
     setTimeout(()=>{this.hooks.onCareComplete?.(kind)},3000);
+   }else if(kind==='rest'){
+    this.pose='idle';this.until=performance.now()+3700;
+    const quilt=document.createElementNS('http://www.w3.org/2000/svg','g');quilt.setAttribute('transform',isGuest?'translate(-26 66)':'translate(35 94)');quilt.innerHTML='<rect width="54" height="28" rx="5" fill="#c4d6cf" stroke="#8cac9f" stroke-width="2"/><path d="M3 6H51M3 20H51" stroke="#e8e7d5" stroke-width="3"/>';
+    lamp.setAttribute('transform',isGuest?'translate(515 352)':'translate(535 401)');lamp.append(quilt);
+    setTimeout(()=>lamp.setAttribute('transform','translate(1020 375)'),450);
+    setTimeout(()=>{quilt.remove();lamp.setAttribute('transform',isGuest?'translate(675 335)':'translate(690 369)');},2450);
+    setTimeout(()=>this.hooks.onCareComplete?.(kind),3700);
    }else{lamp.setAttribute('transform',isGuest?'translate(675 335)':'translate(690 369)');this.hooks.onCareComplete?.(kind);}
   },this.until-performance.now());
  }else actionRig(kind);if(kind==='book')$('legacyReadBook')?.classList.remove('hidden');this.setNeeds(this.needs,this.dog)

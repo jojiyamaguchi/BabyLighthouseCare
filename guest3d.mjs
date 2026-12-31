@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {cloneBradley} from './bradley.mjs?v=78';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=78';
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=78';
+import {cloneBradley} from './bradley.mjs?v=79';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=79';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=79';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -193,8 +193,13 @@ export const GuestMethods={
   }else if(s.phase==='care'){
    const elapsed=now-s.at;
    const f=s.kind==='rest'?napRetreatProgress(elapsed):0;
-   if(s.kind==='rest'&&s.napRetreatFrom){a.group.position.copy(s.napRetreatFrom).lerp(V(NAP_WATCH_POINT.x,.045,NAP_WATCH_POINT.z),f);const b=this.babyBase;a.group.rotation.y=Math.atan2(b.x-a.group.position.x,b.z-a.group.position.z);}
-   this.guestPose(a,now,f>0&&f<1,s.kind!=='rest'||elapsed<1850);
+   const pickup=s.kind==='rest'&&elapsed>=NAP_TIMING.end?clamp((elapsed-NAP_TIMING.end)/400,0,1):0;
+   if(s.kind==='rest'&&s.napRetreatFrom){
+    a.group.position.copy(s.napRetreatFrom).lerp(V(NAP_WATCH_POINT.x,.045,NAP_WATCH_POINT.z),f).lerp(s.napRetreatFrom,pickup*pickup*(3-2*pickup));
+    const b=this.babyBase;a.group.rotation.y=Math.atan2(b.x-a.group.position.x,b.z-a.group.position.z);
+    if(pickup>=1&&!s.blanketPicked){s.blanketPicked=true;a.prop.visible=true;}
+   }
+   this.guestPose(a,now,f>0&&f<1||pickup>0&&pickup<1,s.kind!=='rest'||elapsed<1850||pickup>=1);
    if(s.kind==='book'&&a.prop.userData.page)a.prop.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(elapsed/410));
    if(s.kind==='rest'&&elapsed>4200)a.body.rotation.x=.08*Math.sin(now/2500);
    if(elapsed>=this.poseDuration){
@@ -202,11 +207,16 @@ export const GuestMethods={
     if(s.kind==='book'){
      if(a.prop.userData.page)a.prop.userData.page.rotation.y=0;
      a.prop.visible=true;s.phase='replaceBook';s.route=[V(-2.6,.045,.8),V(-4.4,.045,-1.05),PICK.clone()];
-    }else{a.prop.visible=false;s.phase='return';}
+    }else if(s.kind==='rest'){s.blanketPicked=true;a.prop.visible=true;s.phase='replaceBlanket';s.route=[FETCH_GATE.clone(),FETCH.clone(),FETCH_EXIT.clone()];}else{a.prop.visible=false;s.phase='return';}
    }
   }else if(s.phase==='replaceBook'){
    if(this.guestMove(a,s.route[0],now,dt))s.route.shift();
    if(!s.route.length){a.prop.visible=false;s.phase='return';s.route=[V(-4.4,.045,-1.05),V(-2.6,.045,.8),HOME.clone()];}
+  }else if(s.phase==='replaceBlanket'){
+   if(this.guestMove(a,s.route[0],now,dt,4.65))s.route.shift();
+   if(!s.route.length){a.group.visible=false;a.prop.visible=false;s.phase='blanketOutside';s.at=now;}
+  }else if(s.phase==='blanketOutside'){
+   if(now-s.at>420){a.group.visible=true;s.phase='return';s.route=[FETCH.clone(),FETCH_GATE.clone(),HOME.clone()];}
   }else if(s.phase==='return'){
    if(s.route.length){if(this.guestMove(a,s.route[0],now,dt))s.route.shift();if(s.route.length)return;}
    if(this.guestMove(a,HOME,now,dt)){this.service=null;this.goalKey='';this.onCareComplete?.(s.kind);}

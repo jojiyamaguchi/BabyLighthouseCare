@@ -1,6 +1,6 @@
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=78';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=79';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=78';
+import {needStage} from './state.mjs?v=79';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -147,7 +147,7 @@ export const LivingMethods={
   const needs=this.needs||{},rest=needStage(needs.rest||0),play=needStage(needs.play||0),walk=needStage(needs.walk||0),book=needStage(needs.book||0);
   const activePose=now-this.poseStart<this.poseDuration;
   let intent='idle',points=wander,linger=1300;
-  if(this.service&&this.service.phase!=='return'&&this.service.phase!=='replaceBall'&&this.service.phase!=='replaceBook'&&this.service.phase!=='sit'){
+  if(this.service&&this.service.phase!=='return'&&this.service.phase!=='replaceBall'&&this.service.phase!=='replaceBook'&&this.service.phase!=='replaceBlanket'&&this.service.phase!=='blanketOutside'&&this.service.phase!=='sit'){
    if(this.service.kind==='rest'){intent='sleepSeat';points=[BED];}
    else{intent='hold';points=[this.service.babySpot];}
   }else if(this.toiletDue||this.toiletDoing){intent='toilet';points=[TOILET_SPOT];}
@@ -240,10 +240,17 @@ export const LivingMethods={
    this.setClip(lamp,'Idle');
    if(s.kind==='book')this.readBook.visible=true;
   }else if(s.phase==='care'&&s.kind==='rest'&&now-s.at<this.poseDuration){
-   const f=napRetreatProgress(now-s.at);
-   if(s.napRetreatFrom){lamp.group.position.copy(s.napRetreatFrom).lerp(V(NAP_WATCH_POINT.x,.045,NAP_WATCH_POINT.z),f);}
+   const elapsed=now-s.at,f=napRetreatProgress(elapsed);
+   // Wait at a respectful distance until the full 30-second sleep is over,
+   // then step in to retrieve the blanket as the baby begins waking.
+   const pickup=elapsed>=NAP_TIMING.end?clamp((elapsed-NAP_TIMING.end)/400,0,1):0;
+   if(s.napRetreatFrom){
+    lamp.group.position.copy(s.napRetreatFrom).lerp(V(NAP_WATCH_POINT.x,.045,NAP_WATCH_POINT.z),f);
+    lamp.group.position.lerp(s.napRetreatFrom,pickup*pickup*(3-2*pickup));
+   }
+   if(pickup>=1&&!s.blanketPicked){s.blanketPicked=true;this.carried.rest.visible=true;}
    const b=this.babyBase;lamp.group.rotation.y=Math.atan2(b.x-lamp.group.position.x,b.z-lamp.group.position.z);
-   this.setClip(lamp,f>0&&f<1?'Walk':'Idle',.12);
+   this.setClip(lamp,(f>0&&f<1||pickup>0&&pickup<1)?'Walk':'Idle',.12);
   }else if(s.phase==='care'&&s.kind==='book'&&now-s.at<this.poseDuration){
    const p=(now-s.at)/this.poseDuration;this.readBook.rotation.x=-.25+.06*Math.sin(p*8*Math.PI);
    if(this.readBook.userData.page)this.readBook.userData.page.rotation.y=Math.PI*Math.max(0,Math.sin(p*6*Math.PI))*.8;
@@ -260,12 +267,18 @@ export const LivingMethods={
     this.readBook.visible=false;this.carried.book.visible=true;s.phase='replaceBook';s.route=[V(-4.4,.045,-1.05),BOOK_PICK.clone()];
    }else if(s.kind==='play'){
     this.carried.play.visible=true;s.phase='replaceBall';s.route=[V(-2.7,.045,1.65),V(BALL.x+.45,.045,BALL.z-.35)];
+   }else if(s.kind==='rest'){
+    s.blanketPicked=true;this.carried.rest.visible=true;s.phase='replaceBlanket';s.route=[V(2.95,.045,.7),V(6.8,.045,1.0),EXIT.clone()];
    }else{s.phase='return';s.route=[V(2.95,.045,.7),CHAIR_APPROACH.clone(),CHAIR.clone()];}
    this.pose='idle';this.poseDuration=0;this.goalKey='';
   }else if(s.phase==='replaceBook'&&this.moveLamp(s.route,dt)){
    this.carried.book.visible=false;s.phase='return';s.route=[V(-4.4,.045,-1.05),V(-2.6,.045,.8),V(2.95,.045,.7),CHAIR_APPROACH.clone(),CHAIR.clone()];
   }else if(s.phase==='replaceBall'&&this.moveLamp(s.route,dt)){
    this.carried.play.visible=false;this.floorBall.visible=true;s.phase='return';s.route=[V(-2.7,.045,1.65),V(2.95,.045,.7),CHAIR_APPROACH.clone(),CHAIR.clone()];
+  }else if(s.phase==='replaceBlanket'&&this.moveLamp(s.route,dt)){
+   lamp.group.visible=false;s.phase='blanketOutside';s.at=now;this.carried.rest.visible=false;
+  }else if(s.phase==='blanketOutside'&&now-s.at>420){
+   lamp.group.visible=true;s.phase='return';s.route=[V(6.8,.045,1.0),V(2.95,.045,.7),CHAIR_APPROACH.clone(),CHAIR.clone()];
   }else if(s.phase==='return'&&this.moveLamp(s.route,dt)){
    lamp.group.position.copy(CHAIR);lamp.group.rotation.y=lamp.yaw;s.phase='sit';s.at=now;this.lampSitPose(0);
   }else if(s.phase==='sit'){
