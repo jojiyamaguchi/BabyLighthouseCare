@@ -40,6 +40,12 @@ export function createNoticeQueue(duration=4500){
    if(!current||remaining<=0){current=queue.shift()||null;remaining=duration;}
    return current;
   },
+  // A completed interaction invalidates its earlier invitation. It must not
+  // pause behind the outing or the treasure book and reappear afterward.
+  discard(...ids){
+   for(let i=queue.length-1;i>=0;i--)if(ids.includes(queue[i]))queue.splice(i,1);
+   if(ids.includes(current)){current=null;remaining=0;}
+  },
   clear(){queue.length=0;current=null;remaining=0;last=null;wasBlocked=true;}
  };
 }
