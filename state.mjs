@@ -1,8 +1,8 @@
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=56';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=57';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=56';
+import {ITEMS,RARITIES} from './treasures.mjs?v=57';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];

@@ -289,3 +289,18 @@ html[data-lang=en] .bottomActions .small{font-size:.78rem;padding:7px 9px}
 .rigBaby.napDreamRoll .babyRoot{rotate:calc(7deg * var(--dream-sign,1));transition:rotate .55s ease-in-out}
 .rigBaby[data-pose="rest"] .babyRoot{transition:rotate .55s ease-in-out}
 @keyframes napDreamMurmur{0%,100%{transform:rotate(0deg)}24%,72%{transform:rotate(-7deg) translateY(2px)}50%{transform:rotate(5deg)}}
+
+
+/* An illustration-led title page. The room is not entered until Play. */
+.startScreen{display:none}
+body.titlePending>.book{display:none}
+body.titlePending>.startScreen{min-height:100svh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));}
+.startCard{width:min(100%,580px);text-align:center;display:grid;justify-items:center;gap:clamp(10px,2vh,20px);padding:clamp(20px,4vw,36px) 14px;background:#fffaf0;border:1px solid #e4d0b0;border-radius:26px;box-shadow:0 14px 44px #8c694421}
+.startBrand{font-size:clamp(.8rem,3.5vw,1rem);letter-spacing:.1em;color:#967654}
+.startCard h1{font-size:clamp(1.5rem,5.8vw,2.35rem);line-height:1.35;margin:0;letter-spacing:.045em;font-weight:700;text-wrap:balance}
+.startArt{display:block;width:min(100%,470px);height:auto;max-height:36svh;object-fit:contain;mix-blend-mode:multiply}
+.startPlay{width:min(100%,236px);min-height:58px;border:1px solid #ad7951;border-radius:999px;background:#c58e60;color:#fffdf7;font-size:1.25rem;font-weight:700;letter-spacing:.12em;box-shadow:0 5px 0 #9e6845;transition:transform .12s,box-shadow .12s}
+.startPlay:active{transform:translateY(3px);box-shadow:0 2px 0 #9e6845}
+.startLang{display:inline-flex;align-items:center;gap:8px;margin-top:5px;color:#967654;font-size:.9rem}
+.startLang select{font:inherit;color:#684c38;padding:8px 12px;border:1px solid #d9c5a8;border-radius:9px;background:#fffaf0;min-height:40px}
+@media(max-height:540px) and (orientation:landscape){.startCard{gap:7px;padding:12px}.startArt{max-height:26svh}.startPlay{min-height:44px}}

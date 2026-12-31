@@ -59,7 +59,7 @@ export const TREASURE_EN={
 export const treasureName=item=>en?(TREASURE_EN[item[0].slice(2)]||item[2]):item[2];
 export const STATIC_EN={
  '灯台の赤ちゃんと小さな灯台さんのお世話を楽しむゲーム':'A cozy game about caring for Lighthouse Baby with Mr. Lighthouse.',
- '灯台の赤ちゃんのお世話':'Lighthouse Baby Care',
+ '灯台の赤ちゃんのお世話':'Lighthouse Baby Care','遊ぶ':'Play','灯台の赤ちゃんと灯台さん':'Lighthouse Baby and Mr. Lighthouse',
  '灯台さんと魔法の本':'Mr. Lighthouse and the Magic Book',
  '灯台の赤ちゃん':'Lighthouse Baby',
  '遊び方':'How to play','あそびかた':'How to play','1日目':'Day 1','今の性格':'Personality','すなおな灯台の赤ちゃん':'Sweet-natured Lighthouse Baby',

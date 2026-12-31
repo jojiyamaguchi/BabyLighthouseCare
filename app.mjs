@@ -1,21 +1,23 @@
-import {musicboxPlayer} from './musicbox.mjs?v=56';
-import {hungerCueSize,clampCueCenter,measureHungerRatio} from './need-cue.mjs?v=56';
-import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=56';
-import {CHARACTERS,meetCharacter} from './characters.mjs?v=56';
-import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=56';
-import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,total,time,day,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=56';
-import {CareScene,WALK_TIMING} from './scene3d.mjs?v=56';
-import {LegacyCareScene} from './legacy-scene.mjs?v=56';
-import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=56';
+import {musicboxPlayer} from './musicbox.mjs?v=57';
+import {hungerCueSize,clampCueCenter,measureHungerRatio} from './need-cue.mjs?v=57';
+import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=57';
+import {CHARACTERS,meetCharacter} from './characters.mjs?v=57';
+import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=57';
+import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,total,time,day,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=57';
+import {CareScene,WALK_TIMING} from './scene3d.mjs?v=57';
+import {LegacyCareScene} from './legacy-scene.mjs?v=57';
+import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=57';
 const $=id=>document.getElementById(id), STORAGE='lighthouse-baby-care-v1';
 const legacy=!$('stage3d');const QUALITY_KEY='lighthouse-baby-quality-v1';let quality='high';try{if(localStorage.getItem(QUALITY_KEY)==='light')quality='light'}catch(_){}const test=null,preview=false;
 localizeDocument();if(en)document.querySelector('.brand h1').textContent='Lighthouse Baby Care';
 const legacyLink=document.querySelector('header a');if(legacyLink){const q=new URLSearchParams(location.search);q.set('lang',lang);legacyLink.href='./?'+q.toString();}
+let gameStarted=false,hasSave=false;
 let state=initial(),saveAvailable=true,walking=false,careBusy=false,lastPet=0,lastRefused=0,ready=false,view='close',scene,activeCare=null,careUntil=0,lastAction=-Infinity,tick=0,shownTreasure=false,lampDozing=true,pendingHeartKind=null;
-try{const raw=localStorage.getItem(STORAGE);if(raw){const p=JSON.parse(raw);if(p.version===1&&Number.isFinite(p.min)&&Array.isArray(p.history)&&p.bag)state=normalize(p)}}catch(e){saveAvailable=false}
-let missedOnReturn=0;if(!preview)missedOnReturn=advanceOffline(state);
+try{const raw=localStorage.getItem(STORAGE);if(raw){const p=JSON.parse(raw);if(p.version===1&&Number.isFinite(p.min)&&Array.isArray(p.history)&&p.bag){state=normalize(p);hasSave=true}}}catch(e){saveAvailable=false}
+let missedOnReturn=0;
+
 let hiddenSince=null;
-function save(){if(preview){$('saveNote').textContent=t('確認用・保存しません','Preview only · not saved');return}if(hiddenSince===null)state.lastTickAt=Date.now();try{localStorage.setItem(STORAGE,JSON.stringify(state));saveAvailable=true}catch(e){saveAvailable=false}$('saveNote').textContent=saveAvailable?t('自動保存','Autosaved'):t('この端末では保存できません','Cannot save on this device')}
+function save(){if(!gameStarted)return;if(preview){$('saveNote').textContent=t('確認用・保存しません','Preview only · not saved');return}if(hiddenSince===null)state.lastTickAt=Date.now();try{localStorage.setItem(STORAGE,JSON.stringify(state));saveAvailable=true}catch(e){saveAvailable=false}$('saveNote').textContent=saveAvailable?t('自動保存','Autosaved'):t('この端末では保存できません','Cannot save on this device')}
 function characterAppeared(id){
  if(!ready||document.hidden||!meetCharacter(state,id))return;
  updateCharacterCount(state);if($('characters').open)renderCharacterBook(state);save();
@@ -51,15 +53,15 @@ let barkContext=null,barkBuffer=null,barkLoading=null,babbleBuffers=[],babbleLoa
 const BGM_KEY='lighthouse-baby-bgm-v1';
 try{bgmEnabled=localStorage.getItem(BGM_KEY)!=='off'}catch(_){}
 function audioContext(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;barkContext??=new AC();return barkContext;}
-function unlockMusic(){if(!bgmEnabled||document.hidden)return;try{const ctx=audioContext();if(!ctx)return;bgm??=musicboxPlayer({context:ctx});bgm.setEnabled(true);bgm.setVisible(!document.hidden);bgm.unlock();}catch(_){}}
+function unlockMusic(){if(!gameStarted||!bgmEnabled||document.hidden)return;try{const ctx=audioContext();if(!ctx)return;bgm??=musicboxPlayer({context:ctx});bgm.setEnabled(true);bgm.setVisible(!document.hidden);bgm.unlock();}catch(_){}}
 const bgmToggles=[...document.querySelectorAll('[data-bgm-toggle]')];
 for(const b of bgmToggles){b.checked=bgmEnabled;b.addEventListener('change',()=>{bgmEnabled=b.checked;for(const other of bgmToggles)other.checked=bgmEnabled;try{localStorage.setItem(BGM_KEY,bgmEnabled?'on':'off')}catch(_){}bgm?.setEnabled(bgmEnabled);if(bgmEnabled)unlockMusic();});}
 document.addEventListener('visibilitychange',()=>{bgm?.setVisible(!document.hidden);if(!document.hidden&&bgmEnabled&&bgm)unlockMusic();});
 window.addEventListener('pagehide',()=>bgm?.setVisible(false));
 window.addEventListener('pageshow',()=>{if(bgmEnabled&&bgm&&!document.hidden)unlockMusic();});
 
-function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=56').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
-function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=56').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
+function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=57').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
+function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=57').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
 function babble(){if(!barkContext||!babbleBuffers.length||barkContext.state!=='running')return;try{const src=barkContext.createBufferSource(),gain=barkContext.createGain();src.buffer=babbleBuffers[Math.floor(Math.random()*babbleBuffers.length)];bgm?.setDucked(true);src.onended=()=>bgm?.setDucked(false);gain.gain.value=.12;src.connect(gain).connect(barkContext.destination);src.start();}catch(_){}}
 function bark(){if(!barkContext||!barkBuffer||barkContext.state!=='running')return;try{const a=barkContext.createBufferSource(),gain=barkContext.createGain();a.buffer=barkBuffer;a.playbackRate.value=.94+Math.random()*.14;gain.gain.value=.20;a.connect(gain).connect(barkContext.destination);a.start();}catch(_){}}
 const chibiButton=$('callChibi');let chibiRevealed=false,chibiIdleSince=null,chibiEverRevealed=!!state.chibiCalledAt;
@@ -113,8 +115,21 @@ const hooks={
  onCharacterAppeared:characterAppeared,
  onFrame(){updateCues();recordVisibleCharacters()}
 };
-scene=legacy?new LegacyCareScene($('scene'),hooks):new CareScene($('stage3d'),hooks);setLampDozing(true);
-enableActions(false);
+function enterGame(withAudio=false){
+ if(gameStarted)return;
+ gameStarted=true;
+ // The trusted Play click unlocks Web Audio before any async loading.
+ if(withAudio)unlockMusic();
+ if(!preview){if(hasSave)missedOnReturn=advanceOffline(state);else state=initial();}
+ document.body.classList.remove('titlePending');$('startScreen')?.remove();
+ scene=legacy?new LegacyCareScene($('scene'),hooks):new CareScene($('stage3d'),hooks);
+ setLampDozing(true);enableActions(false);refresh();
+ if(test?.startsWith('characters-'))openCharacterBook(state);
+ if(test?.startsWith('treasures-'))openTreasureBook(state);
+}
+const startLanguage=$('startLanguage');
+if(startLanguage){startLanguage.value=lang;startLanguage.addEventListener('change',e=>changeLanguage(e.target.value));}
+$('startPlay')?.addEventListener('click',()=>enterGame(true));
 chibiButton?.addEventListener('click',()=>{if(!chibiRevealed||!ready||walking||careBusy||scene?.chibiLeaving||!chibiCallGate(state,chibiIdleSince,Date.now(),document.hidden||(activeCare&&performance.now()<careUntil)).revealed||!callChibi(state))return;wakeLamp();unlockBark();announce(t('チビを呼んだよ！','You called Chibby!'));refresh();});
 window.addEventListener('pointerdown',()=>{unlockMusic();if(chibiStatus(state).phase!=='away')unlockBark();},{passive:true});window.addEventListener('keydown',()=>unlockMusic(),{passive:true});
 for(let b of document.querySelectorAll('[data-action]'))b.addEventListener('click',e=>take(b.dataset.action,e));
@@ -130,8 +145,6 @@ $('walk').addEventListener('click',()=>{if(walking||careBusy||!ready||chibiStatu
 $('language')?.addEventListener('change',e=>{if(walking||careBusy){e.target.value=lang;return}if(!preview)save();changeLanguage(e.target.value)});
 bindTreasureBook(()=>state);
 bindCharacterBook(()=>state);
-if(test?.startsWith('characters-'))openCharacterBook(state);
-if(test?.startsWith('treasures-'))openTreasureBook(state);
 const qualitySettings=$('qualitySettings'),settings=$('settingsDialog');
 if(qualitySettings&&settings){
  qualitySettings.addEventListener('click',()=>{const radio=settings.querySelector('input[value="'+quality+'"]');if(radio)radio.checked=true;settings.showModal()});
@@ -139,18 +152,19 @@ if(qualitySettings&&settings){
 }
 $('help').addEventListener('click',()=>$('helpDialog').showModal());
 $('reset').addEventListener('click',()=>{if(walking||careBusy||!ready)return;if(confirm(t('今までのお世話・たからもの・キャラ図鑑をリセットして、はじめから遊びますか？','Reset your care history, treasures and character collection, and start over?'))){state=initial();activeCare=null;chibiIdleSince=null;chibiRevealed=false;chibiEverRevealed=false;scene.act('idle');setLampDozing(true);closeTreasureBook();closeCharacterBook();refresh()}});
-function paused(){return !ready||document.hidden}
+function paused(){return !gameStarted||!ready||document.hidden}
 setInterval(()=>{
  refreshClock();if(paused())return;
  const suppress=walking?['walk']:activeCare&&performance.now()<careUntil?[activeCare]:[];
  advance(state,1,suppress);state.lastTickAt=Date.now();tick++;
  refresh({persist:tick%5===0});
 },1000);
-function wentAway(){chibiIdleSince=null;chibiRevealed=false;if(hiddenSince!==null)return;hiddenSince=Date.now();state.lastTickAt=hiddenSince;save();}
-function cameBack(){if(hiddenSince===null){refreshClock();return;}hiddenSince=null;if(!walking&&!careBusy)setLampDozing(true);
+function wentAway(){if(!gameStarted)return;chibiIdleSince=null;chibiRevealed=false;if(hiddenSince!==null)return;hiddenSince=Date.now();state.lastTickAt=hiddenSince;save();}
+function cameBack(){if(!gameStarted)return;if(hiddenSince===null){refreshClock();return;}hiddenSince=null;if(!walking&&!careBusy)setLampDozing(true);
  if(!preview){missedOnReturn=advanceOffline(state);if(missedOnReturn>0)announce(t('おかえり。赤ちゃんは留守の間もお世話を待っていたよ。','Welcome back! The baby was waiting for you while you were away.'));}
  else state.lastTickAt=Date.now();refresh();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wentAway();else cameBack()});
 window.addEventListener('pagehide',wentAway);window.addEventListener('pageshow',()=>{if(!document.hidden)cameBack()});
-refresh();
+if(preview||!$('startScreen'))enterGame(false);
+else enableActions(false);
