@@ -1,17 +1,18 @@
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=87';
-import {t} from './i18n.mjs?v=87';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=87';
-import {BathMethods} from './bath.mjs?v=87';
+import {drowsyExpression} from './need-cue.mjs?v=95';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=95';
+import {t} from './i18n.mjs?v=95';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=95';
+import {BathMethods} from './bath.mjs?v=95';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=87';
-import {needStage} from './state.mjs?v=87';
-import {applyPlush} from './plush.mjs?v=87';
-import {ChibiMethods} from './chibi.mjs?v=87';
-import {makeBradleyTemplate} from './bradley.mjs?v=87';
-import {GuestChatMethods} from './guest-chat.mjs?v=87';
-import {GuestMethods} from './guest3d.mjs?v=87';
-import {LivingMethods} from './life3d.mjs?v=87';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=95';
+import {needStage} from './state.mjs?v=95';
+import {applyPlush} from './plush.mjs?v=95';
+import {ChibiMethods} from './chibi.mjs?v=95';
+import {makeBradleyTemplate} from './bradley.mjs?v=95';
+import {GuestChatMethods} from './guest-chat.mjs?v=95';
+import {GuestMethods} from './guest3d.mjs?v=95';
+import {LivingMethods} from './life3d.mjs?v=95';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -63,7 +64,7 @@ export class CareScene {
  this.setTextureQuality(this.quality);
  this.armRest=this.arms.map(o=>o.quaternion.clone());this.footRest=this.feet.map(o=>o.quaternion.clone());this.headRest=this.head?.quaternion.clone();
  this.sandwich=this.makeSandwich();this.sandwich.visible=false;this.baby.group.add(this.sandwich);
- this.toy=this.ball(.26,0x9abcc4);this.toy.position.set(.05,.3,.9);this.toy.visible=false;this.baby.group.add(this.toy);
+ this.toy=this.makeToyBall(.26);this.toy.position.set(.05,.3,.9);this.toy.visible=false;this.baby.group.add(this.toy);
  this.blanket=this.makeBedCover();this.blanket.visible=false;this.baby.group.add(this.blanket);
  this.initLiving();this.prepareChibi(chibi);this.buildOutdoor();
  this.active=true;this.resize();
@@ -84,6 +85,17 @@ export class CareScene {
  setClip(o,name,fade=.18){if(!o||o.clip===name)return;const c=o.clips.find(a=>a.name===name);if(!c)return;const next=o.mixer.clipAction(c);next.reset().play();if(o.action){if(fade)next.crossFadeFrom(o.action,fade,false);else o.action.stop()}o.action=next;o.clip=name;}
  mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough});}
  ball(r,color){return new THREE.Mesh(new THREE.SphereGeometry(r,20,14),this.mat(color));}
+ // The same warm tan, dusty blue, and coral bands as the play-button toy.
+ makeToyBall(r){
+  const g=new THREE.Group();g.name='Striped toy ball';
+  const bands=[[0,.34,0xd0b894],[.34,.42,0x9fb4be],[.42,.51,0xd0b894],[.51,.60,0xc88f87],[.60,.70,0xd0b894],[.70,.78,0x9fb4be],[.78,1,0xd0b894]];
+  for(const [start,end,color] of bands){
+   const geo=new THREE.SphereGeometry(r,32,Math.max(3,Math.round(28*(end-start))),0,Math.PI*2,Math.PI*start,Math.PI*(end-start));
+   const part=new THREE.Mesh(geo,this.mat(color,.74));g.add(part);
+  }
+  return g;
+ }
+
  box(d,color,pos,group){let o=new THREE.Mesh(new THREE.BoxGeometry(...d),this.mat(color));o.position.copy(pos);group?.add(o);return o;}
  makeSandwich(){
  const g=new THREE.Group(),shape=new THREE.Shape();shape.moveTo(-.27,-.15);shape.lineTo(.27,-.15);shape.quadraticCurveTo(.31,-.15,.29,-.10);shape.lineTo(.02,.23);shape.quadraticCurveTo(0,.26,-.02,.23);shape.lineTo(-.29,-.10);shape.quadraticCurveTo(-.31,-.15,-.27,-.15);
@@ -137,6 +149,10 @@ export class CareScene {
  };
  patch('Open smile',[[-.162,.203],[-.10,.168],[0,.175],[.10,.168],[.162,.203],[.136,.133],[.080,.087],[0,.074],[-.080,.087],[-.136,.133]],[0,.134],0x62402e,.016);
  patch('Little tongue',[[-.068,.105],[-.039,.121],[0,.116],[.039,.121],[.068,.105],[.04,.090],[0,.084],[-.04,.090]],[0,.104],0xc7847b,.025);
+ const yawn=new THREE.Group();yawn.name='口元・あくび';this.head.add(yawn);
+ patch('Sleepy open mouth',[[0,.278],[.105,.233],[.132,.153],[.10,.072],[0,.045],[-.10,.072],[-.132,.153],[-.105,.233]],[0,.155],0x62402e,.024,yawn);
+ patch('Sleepy tongue',[[0,.102],[.055,.093],[.068,.073],[0,.056],[-.068,.073],[-.055,.093]],[0,.080],0xc7847b,.031,yawn);
+ this.mouthYawn=yawn;yawn.visible=false;
  this.mouthTalkOpen=new THREE.Group();this.head.add(this.mouthTalkOpen);
  patch('△',[[0,.254],[.139,.090],[-.139,.090]],[0,.144],0x62402e,.020,this.mouthTalkOpen,true);
  this.mouthTalkClosed=new THREE.Group();this.head.add(this.mouthTalkClosed);
@@ -151,11 +167,12 @@ export class CareScene {
   this.happyUntil=Math.max(this.happyUntil||0,now+15000);
   this.happyFaceUntil=Math.max(this.happyFaceUntil||0,now+2200);
  }
- updateMouth(now,pose){
+ updateMouth(now,pose,yawning=false){
   if(!this.mouthNeutral)return;
   this.mouthTalkOpen.visible=this.mouthTalkClosed.visible=false;
   const smiling=(now<(this.happyUntil||0)||this.chibiPresent)&&!this.crying&&!['rest','toilet','returnSleep','noWalk'].includes(pose)&&!(pose==='ride'&&this.walkReturning);
-  this.mouthSmile.visible=smiling;this.mouthNeutral.visible=!smiling;
+  if(this.mouthYawn)this.mouthYawn.visible=yawning;
+  this.mouthSmile.visible=smiling&&!yawning;this.mouthNeutral.visible=!smiling&&!yawning;
  }
  makePictureBook(open=false){
  const g=new THREE.Group(),cover=0xbb794d,pages=0xf8e8c5;
@@ -409,11 +426,16 @@ export class CareScene {
   }
   if(torso)torso.scale.y=.96;
  }
- this.updateMouth(now,pose);
+ const sleepyStage=pose==='idle'&&!riding&&!this.service&&!this.treasureShow&&!this.crying&&['sleepWander','sleepSeat'].includes(this.babyIntent)?needStage(this.needs?.rest||0):0;
+ if(sleepyStage>=1&&sleepyStage<=2){if(this.drowsyStage!==sleepyStage)this.drowsySince=now;this.drowsyStage=sleepyStage;}else{this.drowsyStage=0;this.drowsySince=now;}
+ const sleepy=drowsyExpression(this.drowsyStage,now-(this.drowsySince??now));
+ headX+=sleepy.tilt;
+ if(sleepy.yawn>.16){headZ*=1-sleepy.yawn*.8;if(torso)torso.scale.y*=1+.04*sleepy.yawn;}
+ this.updateMouth(now,pose,sleepy.yawn>.30);
  if(head){head.quaternion.copy(this.headRest);head.rotateX(headX);head.rotateY(headY);head.rotateZ(headZ)}
  for(let i=0;i<this.arms.length;i++){let a=this.arms[i];a.matrixAutoUpdate=true;a.quaternion.copy(this.armRest[i]);const s=reach>.001?Math.max(.0001,reach):.0001;a.scale.setScalar(s);if(this.bookReaching){const sign=i===0?1:-1;a.rotateY(sign*.55);a.rotateZ(-sign*(1.03+.12*Math.sin(t*5.8)));a.rotateX(-.25);}
  if(pose==='feed')a.rotateY((i===0?1:-1)*.90);if(pose==='play')a.rotateZ((i===0?-1:1)*.45*Math.sin(t*8))}
- const blink=shut||(this.seated&&!riding?(t%1.05)>.87:(t%5.2)>5.06);for(let e of this.eyes)e.scale.y=pose==='rest'?napEyeOpen(progress):blink?.09:1;
+ const blink=shut||(this.seated&&!riding?(t%1.05)>.87:(t%5.2)>5.06);for(let e of this.eyes)e.scale.y=pose==='rest'?napEyeOpen(progress):blink?.09:sleepy.eyes;
  for(let i=0;i<this.feet.length;i++){let f=this.feet[i];f.quaternion.copy(this.footRest[i]);if(!riding&&this.walkingBaby)f.rotateX(.28*Math.sin(t*10+i*2*Math.PI/3));if(!riding&&this.seated&&pose!=='rest')f.rotateX(i===2?.35:-.39);}
  }
  updateWalk(now){
@@ -439,7 +461,8 @@ export class CareScene {
  this.updateCamera();try{this.renderer.render(this.scene,this.camera);this.onFrame?.()}catch(e){this.active=false;this.onError?.(e)}
  }
  screenPoint(actor){if(!this.active||!actor)return null;const o=this.actors[actor]||this.guest;if(!o||!o.group.visible)return null;let p=o.group.getWorldPosition(V());p.y+=actor==='baby'?1.45:actor==='lamp'||actor==='guest'||actor==='chibi'?1.15:2.1;p.project(this.camera);const r=this.el.getBoundingClientRect();return{x:(p.x*.5+.5)*r.width,y:(-.5*p.y+.5)*r.height};}
- needPoint(kind){if(!this.active||!this.baby||this.mode!=='home')return null;const local={food:V(0,.70,.52),rest:V(-.58,1.82,.12),play:V(.67,1.38,.18),pet:V(.50,.97,.55)}[kind];if(!local)return null;const p=this.baby.group.localToWorld(local).project(this.camera);const r=this.el.getBoundingClientRect();return{x:(p.x*.5+.5)*r.width,y:(-.5*p.y+.5)*r.height};}
+ walkDogPresent(){return this.mode==='home'&&['alf','rapunzel'].some(id=>this.actors[id]?.group.visible&&this.actors[id]?.needStage>0);}
+ needPoint(kind){if(!this.active||!this.baby||this.mode!=='home')return null;const local={thought:V(0,2.08,0),food:V(0,.70,.52),rest:V(-.58,1.82,.12),play:V(.67,1.38,.18),pet:V(.50,.97,.55)}[kind];if(!local)return null;const p=this.baby.group.localToWorld(local).project(this.camera);const r=this.el.getBoundingClientRect();return{x:(p.x*.5+.5)*r.width,y:(-.5*p.y+.5)*r.height};}
  projectTarget(x,y){let r=this.renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);let ray=new THREE.Raycaster();ray.setFromCamera(mouse,this.camera);let objects=Object.values(this.actors).filter(o=>o.group.visible);
  let hits=ray.intersectObjects(objects.map(o=>o.group),true);if(hits.length){let node=hits[0].object;while(node){let o=objects.find(a=>a.group===node);if(o)return o.name;node=node.parent}}
  // Small targets are forgiving on mobile.

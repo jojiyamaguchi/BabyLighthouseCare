@@ -82,7 +82,7 @@ export const STATIC_EN={
  '赤ちゃんの様子をよく見てみよう。お腹がすいたり、遊びたくなったり、眠くなったりします。指でなでることもできます。1日おふろに入らないと、赤ちゃんからモワモワが出ます。ごはんの後はトイレに行くので、シーツが汚れたらおそうじしてあげよう。':'Watch the baby closely. It gets hungry, wants to play, and grows sleepy. You can gently pet it, too. If it goes a day without a bath, it gets a little stinky. After meals it uses the toilet pad, so clean up when the pad gets dirty.',
  '赤ちゃんの要求は実時間で変化します。画面を閉じている間も赤ちゃんはお世話を待っています。赤ちゃんが何かを求めるタイミングとお世話の仕方によって、少しずつ性格が変わります。':'The baby’s needs change in real time, even when the game is closed. Its personality gradually changes depending on how and when you care for it.',
  'おさんぽでは性格によって違うたからものを見つけます。図鑑を埋めてみよう。進捗はこのブラウザに自動保存されます。':'The baby finds different treasures on walks depending on its personality. Try to fill your collection. Your progress is saved automatically in this browser.',
- '赤ちゃんの要求がなくなって15秒経つと、チビをよべます。チビは3分間遊びに来ます。チビが帰ってから5分経つと、またよべます。':'When the baby has no requests for 15 seconds, you can call Chibby to play for three minutes. You can call again five minutes after Chibby goes home.',
+ '赤ちゃんの要求がないか、まだ小さい状態が15秒続くと、チビをよべます。チビは3分間遊びに来ます。チビが帰ってから5分経つと、またよべます。':'When the baby has no requests or only small wishes for 15 seconds, you can call Chibby to play for three minutes. You can call again five minutes after Chibby goes home.',
  'わかった':'Got it!','3D版へ':'3D mode','灯台の赤ちゃんと灯台さんの部屋':'Lighthouse Baby and Mr. Lighthouse’s room',
  '灯台の赤ちゃんをヨシヨシ':'Pet Lighthouse Baby','灯台さんをヨシヨシ':'Pet Mr. Lighthouse','ぐー':'Grrr…'
 };

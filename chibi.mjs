@@ -1,6 +1,6 @@
-import {buildWindowCoast} from './window-coast.mjs?v=87';
+import {buildWindowCoast} from './window-coast.mjs?v=95';
 import * as THREE from './vendor/three.module.js';
-import {CHIBI_EXIT_MS} from './state.mjs?v=87';
+import {CHIBI_EXIT_MS} from './state.mjs?v=95';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const smooth=x=>{let p=clamp(x,0,1);return p*p*(3-2*p)};
@@ -28,7 +28,7 @@ export const ChibiMethods={
   const profile=[V(0,0,0),V(.25,0,0),V(.32,.035,0),V(.36,.16,0),V(.37,.19,0),V(.34,.20,0),V(.30,.16,0),V(.24,.06,0),V(0,.06,0)].map(p=>new THREE.Vector2(p.x,p.y));
   bowl.add(new THREE.Mesh(new THREE.LatheGeometry(profile,32),this.mat(0x9cab99,.78)));
   bowl.userData.kibble=[];for(let i=0;i<18;i++){let m=this.ball(.060, [0xa27347,0xba8b59,0x865c3b][i%3]);let r=.20*Math.sqrt((i+.5)/18),t=i*2.39996;m.position.set(r*Math.cos(t),.11+.018*(i%3),r*Math.sin(t));m.scale.set(1,.65,1);bowl.add(m);bowl.userData.kibble.push(m);}bowl.visible=false;this.chibiBowl=bowl;
-  this.chibiBall=this.ball(.25,0x9abcc4);const band=new THREE.Mesh(new THREE.TorusGeometry(.248,.015,8,32),this.mat(0xe8d9a9));band.rotation.x=Math.PI/2;this.chibiBall.add(band);this.home.add(this.chibiBall);this.chibiBall.visible=false;
+  this.chibiBall=this.makeToyBall(.25);this.home.add(this.chibiBall);this.chibiBall.visible=false;
   this.chibiPresent=false;this.chibiVisitId=0;this.chibiEnd=0;this.chibiCamera=null;this.chibiLastFrame=null;this.chibiLeaving=0;
  },
  setChibiVisit(status,now=performance.now()){

@@ -1,6 +1,6 @@
-import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=87';
+import {NAP_TIMING,makeDreamEvents,NAP_WATCH_POINT,napRetreatProgress} from './nap-timing.mjs?v=95';
 import * as THREE from './vendor/three.module.js';
-import {needStage} from './state.mjs?v=87';
+import {needStage} from './state.mjs?v=95';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -66,13 +66,12 @@ export const LivingMethods={
     const o=mesh(new THREE.SphereGeometry(r,18,12),0x91613b);o.position.set(dx,y,0);o.scale.set(1,.62,.87);poop.add(o);
    }this.poops.push(poop);
   }
-  this.floorBall=this.ball(.25,0x9abcc4);this.floorBall.position.copy(BALL);this.home.add(this.floorBall);
-  const stripe=mesh(new THREE.TorusGeometry(.248,.015,8,32),0xe8d9a9);stripe.rotation.x=Math.PI/2;this.floorBall.add(stripe);
+  this.floorBall=this.makeToyBall(.25);this.floorBall.position.copy(BALL);this.home.add(this.floorBall);
   // Tears are actual small 3D droplets, only visible while crying in the cushion.
   this.tearGroup=new THREE.Group();this.tearGroup.visible=false;this.baby.group.add(this.tearGroup);this.tears=[];
   for(let i=0;i<10;i++){let o=mesh(new THREE.SphereGeometry(.07,12,8),0x9ed8e9);o.scale.set(.68,1.35,.7);o.userData.phase=i/10;this.tearGroup.add(o);this.tears.push(o);}
   this.readBook=this.makePictureBook(true);this.readBook.visible=false;this.readBook.position.set(0,.70,.28);this.readBook.rotation.x=-.25;this.lamp.group.add(this.readBook);
-  this.carried={book:this.makePictureBook(false),feed:this.makeSandwich(),play:this.ball(.25,0x9abcc4),rest:this.makeBlanket(),clean:new THREE.Group()};
+  this.carried={book:this.makePictureBook(false),feed:this.makeSandwich(),play:this.makeToyBall(.25),rest:this.makeBlanket(),clean:new THREE.Group()};
   this.box([.64,.09,.43],0xf8f9ee,V(0,0,0),this.carried.clean);this.box([.65,.018,.44],0xa9c8d3,V(0,-.04,0),this.carried.clean);
   for(const [k,o] of Object.entries(this.carried)){o.position.set(0,.71,.23);o.rotation.set(k==='rest'?Math.PI/2:0,0,0);o.scale.setScalar(k==='rest'?.52:.75);o.visible=false;this.lamp.group.add(o);}
  },
@@ -157,7 +156,7 @@ export const LivingMethods={
   }else if(book>0&&(needs.book||0)>=Math.max(needs.rest||0,needs.play||0,needs.walk||0)){intent=book===1?'bookWander':'bookShelf';points=book===1?bookWander:[BOOK_SPOT];linger=950;}
   else if(walk===3&&rest<3){intent='window';points=[WINDOW];}
   else if(rest>0&&(rest===3||(needs.rest||0)>=(needs.play||0)&&(needs.rest||0)>=(needs.walk||0))){
-   intent=rest===1?'sleepWander':'sleepSeat';points=rest===1?bedWander:[BED];linger=800;
+   intent=rest===1?'sleepWander':'sleepSeat';points=rest===1?bedWander:[BED];linger=2500;
   }else if(walk>0&&(needs.walk||0)>=(needs.play||0)){intent='window';points=[WINDOW]}
   else if(play>0){intent='toy';points=toyWander;linger=750}
   this.babyIntent=intent;
@@ -170,7 +169,8 @@ export const LivingMethods={
   else if(intent==='toilet')this.faceCamera(dt);
   else if(intent==='bookShelf'||intent==='bookWander'){this.babyYaw=turn(this.babyYaw,-Math.PI/2,Math.min(1,dt*6));if(intent==='bookShelf'){this.bookReaching=book===2;this.crying=book===3;}}
   else if(intent==='window')this.babyYaw=turn(this.babyYaw,Math.PI,Math.min(1,dt*5));
-  else if(intent==='sleepSeat'){this.babyYaw=turn(this.babyYaw,.28,Math.min(1,dt*5));this.seated=true;this.crying=rest===3&&!this.service}
+  else if(intent==='sleepWander')this.faceCamera(dt);
+  else if(intent==='sleepSeat'){this.faceCamera(dt);this.seated=true;this.crying=rest===3&&!this.service}
   else if(intent==='toy'){this.babyYaw=turn(this.babyYaw,Math.atan2(BALL.x-this.babyBase.x,BALL.z-this.babyBase.z),Math.min(1,dt*5));}
   const onCushion=dist(this.babyBase,BED)<.68;
   this.babyBase.y=lerp(this.babyBase.y,onCushion?.30:.065,Math.min(1,dt*9));

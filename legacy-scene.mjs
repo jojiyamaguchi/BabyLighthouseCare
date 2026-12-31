@@ -1,8 +1,8 @@
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=87';
-import {NAP_TIMING} from './nap-timing.mjs?v=87';
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=87';
-import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=87';
-import {needStage} from './state.mjs?v=87';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=95';
+import {NAP_TIMING} from './nap-timing.mjs?v=95';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING} from './treasure-gestures.mjs?v=95';
+import {installRigs,setDog,actionRig,petLamp} from './rigs.mjs?v=95';
+import {needStage} from './state.mjs?v=95';
 const $=id=>document.getElementById(id);
 export class LegacyCareScene{
  constructor(el,hooks){this.el=el;this.hooks=hooks;this.mode='home';this.active=true;this.view='close';this.pose='idle';this.until=0;this.needs={};this.dog='アルフ';installRigs();
@@ -38,9 +38,10 @@ export class LegacyCareScene{
   setDog('homeDog',dog);$('homeDog').classList.toggle('bradleyWag',dog==='ラプンツェル'&&this.guestId==='bradley'&&!this.guestLeaving);if(stage>0)this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');this.rider.classList.toggle('hidden',!ride||this.dogEntering);$('babyHit').classList.toggle('hidden',ride&&!this.dogEntering);
  const baby=$('babyHit'),sleep=needStage(needs.rest||0),play=needStage(needs.play||0),book=needStage(needs.book||0),wantsBook=book>0&&(needs.book||0)>=Math.max(needs.rest||0,needs.play||0,needs.walk||0);
  let pos='translate(294 284)';if(this.pose==='rest'&&active)pos='translate(640 330) scale(.79)';else if(!active&&sleep&&needs.rest>=Math.max(needs.play||0,needs.walk||0))pos=sleep===1?'translate(585 315) scale(.84)':'translate(640 330) scale(.79)';else if(!active&&wantsBook)pos=book===1?'translate(110 320) scale(.79)':'translate(36 272) scale(.79)';else if(!active&&need>0)pos='translate(330 160) scale(.79)';else if(!active&&play)pos='translate(122 380) scale(.79)';
- baby.setAttribute('transform',pos);baby.classList.toggle('crying',(sleep===3||wantsBook&&book===3)&&!active);baby.classList.toggle('bookReach',wantsBook&&book===2&&!active);this.hooks.onFrame?.()}
+ baby.setAttribute('transform',pos);const wantsSleep=!active&&!wantsBook&&sleep>0&&sleep<3&&needs.rest>=Math.max(needs.play||0,needs.walk||0);baby.dataset.drowsy=wantsSleep?String(sleep):'0';baby.classList.toggle('crying',(sleep===3||wantsBook&&book===3)&&!active);baby.classList.toggle('bookReach',wantsBook&&book===2&&!active);this.hooks.onFrame?.()}
  celebrate(){const baby=$('babyHit');baby.classList.add('happyMouth');clearTimeout(this.smileTimer);this.smileTimer=setTimeout(()=>baby.classList.remove('happyMouth'),15000);}
  async showTreasure(item){
+  $('babyHit').dataset.drowsy='0';
   if(this.mode!=='home'||this.toiletDoing)return false;
   this.pose='showTreasure';this.until=performance.now()+(item?19000:6000);
   const baby=$('babyHit');this.rider.classList.add('hidden');baby.classList.remove('hidden','crying','bookReach');
@@ -83,7 +84,7 @@ export class LegacyCareScene{
  }
  guestVisible(){return !!this.guestId&&!$('guest')?.classList.contains('hidden')}
  setView(){} 
- act(kind,helper=null){$('lampHit')?.classList.remove('guestChatLamp');$('guest')?.classList.remove('guestChatFriend');if(kind==='bath'){
+ act(kind,helper=null){$('babyHit').dataset.drowsy='0';$('lampHit')?.classList.remove('guestChatLamp');$('guest')?.classList.remove('guestChatFriend');if(kind==='bath'){
   this.pose='bath';this.until=performance.now()+11500;this.bathWashed=false;
   const baby=$('babyHit'),lamp=$('lampHit'),foam=this.bathFront.querySelector('.legacyFoam');
   this.rider.classList.add('hidden');baby.classList.remove('hidden','crying','bookReach');$('dogHome').classList.add('hidden');
@@ -127,5 +128,6 @@ export class LegacyCareScene{
  startWalk(dog,withBradley=false){this.dogEntering=false;this.dogEntryUntil=0;$('dogHome').classList.remove('legacyAlfEnter','legacyRapunzelEnter');$('legacyDoor')?.classList.remove('legacyDoorOpen');this.mode='walk';$('inside').classList.add('hidden');$('outside').classList.remove('hidden');setDog('walkDog',dog);$('walkDog').classList.toggle('bradleyWag',withBradley&&dog==='ラプンツェル');this.hooks.onCharacterAppeared?.(dog==='アルフ'?'alf':'rapunzel');const wd=$('walkingDog');if(withBradley){const img=document.createElementNS('http://www.w3.org/2000/svg','image');img.setAttribute('href','characters/bradley.png');img.setAttribute('id','bradleyWalker');img.setAttribute('x','-60');img.setAttribute('y','122');img.setAttribute('width','106');img.setAttribute('height','106');img.setAttribute('class','bradleyWalker');wd.append(img);}wd.classList.remove('walking');void wd.getBoundingClientRect();wd.classList.add('walking','roundTrip');$('riderRig').classList.add('outbound');clearTimeout(this.walkTimer);this.walkTimer=setTimeout(()=>$('riderRig').classList.remove('outbound'),8800);}
  endWalk(){$('walkDog')?.classList.remove('bradleyWag');$('bradleyWalker')?.remove();this.mode='home';clearTimeout(this.walkTimer);$('riderRig').classList.remove('outbound');$('walkingDog').classList.remove('roundTrip');$('inside').classList.remove('hidden');$('outside').classList.add('hidden');this.act('pet');}
  screenPoint(name){const q=name==='baby'?($('babyHit').classList.contains('hidden')?this.rider:$('babyHit')):name==='lamp'?$('lampHit'):$('dogHome');if(!q)return null;let r=q.getBoundingClientRect(),s=$('scene').getBoundingClientRect();return{x:r.left-s.left+r.width*.5,y:r.top-s.top+r.height*.36};}
- needPoint(k){const p=this.screenPoint('baby');if(!p)return null;let d=({food:[0,67],rest:[-24,-12],play:[30,-4],pet:[22,24]})[k]||[0,0];return{x:p.x+d[0],y:p.y+d[1]}}
+ walkDogPresent(){return this.mode==='home'&&!$('dogHome').classList.contains('hidden')&&this.lastStage>0;}
+ needPoint(k){const p=this.screenPoint('baby');if(!p)return null;let d=({thought:[0,-24],food:[0,67],rest:[-24,-12],play:[30,-4],pet:[22,24]})[k]||[0,0];return{x:p.x+d[0],y:p.y+d[1]}}
 }
