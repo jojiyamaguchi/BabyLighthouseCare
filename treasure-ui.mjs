@@ -1,6 +1,6 @@
-import {exchangeable,ticketCount} from './tickets.mjs?v=95';
-import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=95';
-import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=95';
+import {exchangeable,ticketCount} from './tickets.mjs?v=98';
+import {en,t,natureName,rarityName,treasureName} from './i18n.mjs?v=98';
+import {ITEMS,NATURES,RARITIES,total} from './state.mjs?v=98';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 let lastSignature='';
@@ -28,7 +28,7 @@ export function renderTreasureBook(state){
  }$('collection').replaceChildren(fragment);
 
 }
-export function openTreasureBook(state){const d=$('treasures');d.classList.remove('hidden');renderTreasureBook(state);if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}d.scrollTop=0}
+export function openTreasureBook(state,{discovery=false}={}){const d=$('treasures');const banner=$('treasureDiscovery');if(banner){banner.textContent=t('たからものをみつけたよ！','Found a treasure!');banner.classList.toggle('hidden',!discovery);}d.classList.remove('hidden');renderTreasureBook(state);if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}d.scrollTop=0}
 export function closeTreasureBook(){const d=$('treasures');if(d.open&&typeof d.close==='function')d.close();else d.removeAttribute('open');d.classList.add('hidden')}
 export function bindTreasureBook(getState){
  $('treasureButton').addEventListener('click',()=>openTreasureBook(getState()));

@@ -470,3 +470,13 @@ h1, h2, h3, button, .startBrand, .bookKicker, .nature b,
 @keyframes sleepyMouth{0%,9%,38%,100%{opacity:1}15%,31%{opacity:0}}
 @keyframes sleepyBlink{0%,65%,100%{transform:scaleY(var(--eye-open))}82%{transform:scaleY(.08)}}
 @keyframes sleepyHead{0%,9%,38%,100%{transform:rotate(0)}15%,31%{transform:rotate(-7deg)}}
+
+/* Event notices have no speaker or portrait. Quiet, readable, and non-modal. */
+.arrivalNotice{position:absolute;z-index:13;pointer-events:none;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 22px);padding:10px 17px 11px;background:#fff8e9f5;border:1px solid #c8ad82;border-radius:13px;box-shadow:0 3px 10px #6a4e382d;color:#65482d;text-align:center;line-height:1.32}
+.arrivalNotice strong,.arrivalNotice span{display:block;white-space:normal}
+.arrivalNotice strong{font-size:clamp(.95rem,3.6vw,1.11rem);color:#79552f;margin-bottom:2px}
+.arrivalNotice span{font-size:clamp(.79rem,3.2vw,.94rem);font-weight:650}
+.arrivalNotice.noticePop{animation:arrivalNoticeIn .26s ease-out both}
+@keyframes arrivalNoticeIn{from{opacity:0;transform:translate(-50%,-8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.treasureDiscovery{background:linear-gradient(140deg,#fff8d9,#f7e3a8);color:#825b27;border:1px solid #d7bd76;box-shadow:0 2px 4px #8a702b1a;border-radius:12px;margin:10px 0 7px;padding:10px 12px;font-size:clamp(1rem,4vw,1.25rem);font-weight:800;text-align:center}
+@media(prefers-reduced-motion:reduce){.arrivalNotice.noticePop{animation:none}}
