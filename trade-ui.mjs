@@ -1,11 +1,11 @@
-import {t,en,CHARACTER_EN,rarityName,treasureName} from './i18n.mjs?v=109';
-import {CHARACTERS} from './characters.mjs?v=109';
-import {ITEMS,RARITIES,canRedeemTicket} from './state.mjs?v=109';
-import {TICKET_IDS,TICKET_GROUPS,exchangeable,ticketChoices,ticketCount} from './tickets.mjs?v=109';
+import {t,en,CHARACTER_EN,rarityName,treasureName} from './i18n.mjs?v=112';
+import {CHARACTERS} from './characters.mjs?v=112';
+import {ITEMS,RARITIES,canRedeemTicket} from './state.mjs?v=112';
+import {TICKET_IDS,TICKET_GROUPS,exchangeable,ticketChoices,ticketCount} from './tickets.mjs?v=112';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const name=id=>en?CHARACTER_EN[id]?.name:CHARACTERS.find(c=>c.id===id)?.name;
-const ticketName=id=>en?name(id)+' invitation':name(id)+'チケット';
+const ticketName=id=>id==='dog'?t('おさんぽチケット','Walk ticket'):en?name(id)+' invitation':name(id)+'チケット';
 const img=(src,cls)=>{const e=el('img',cls);e.src=src;e.alt='';return e};
 const button=(txt,cls,fn)=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b};
 let mode='exchange',itemId=null,choice=null,lastSignature='',hooks;
@@ -20,7 +20,8 @@ function open(modeWanted){
 function switchMode(next){mode=next;lastSignature='';$('tradeNotice').textContent='';renderTrade();}
 function ticketCard(id,cls=''){
  const c=el('div','ticketVisual '+cls);
- c.append(img(CHARACTERS.find(c=>c.id===id).portrait,'ticketPortrait'),el('span','ticketLabel',ticketName(id)));
+ const picture=id==='dog'?el('span','ticketPortrait ticketDogIcon','🐾'):img(CHARACTERS.find(c=>c.id===id).portrait,'ticketPortrait');
+ c.append(picture,el('span','ticketLabel',ticketName(id)));
  return c;
 }
 export function renderTrade(){
@@ -70,9 +71,9 @@ export function renderTrade(){
   if(!ticketCount(state))root.append(el('p','tradeEmpty',t('まだチケットはないよ。','You don’t have any invitations yet.')));
   for(const id of TICKET_IDS){
    const count=Number(state.tickets?.[id])||0;if(!count)continue;
-   const row=el('div','ticketHeld'),left=ticketCard(id,'tier'+(id==='chibi'?0:id==='bradley'?2:1));row.append(left,el('b','heldCount','×'+count));
+   const row=el('div','ticketHeld'),left=ticketCard(id,'tier'+TICKET_GROUPS.findIndex(ids=>ids.includes(id)));row.append(left,el('b','heldCount','×'+count));
    const use=button(t('よぶ（1枚）','Call (1 ticket)'),'tradePrimary',()=>{if(hooks.busy()||!canRedeemTicket(hooks.getState(),id))return;if(hooks.redeem(id)){closeTrade();hooks.closeBook();}});
-   use.disabled=busy||!canRedeemTicket(state,id);row.append(use);root.append(row);
+   use.disabled=busy||!canRedeemTicket(state,id);row.append(use);if(id==='dog'&&!canRedeemTicket(state,id))row.append(el('small','tradeEmpty',t('犬がいないときに使えるよ。','Use this when no dog is visiting.')));root.append(row);
   }
   if(ticketCount(state)&&(busy||!TICKET_IDS.some(id=>canRedeemTicket(state,id))))root.append(el('p','tradeEmpty',t('お世話やお友達の訪問が終わったら使えるよ。','Use your ticket after the current care activity or visit ends.')));
  }

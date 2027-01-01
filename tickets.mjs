@@ -1,5 +1,5 @@
-import {ITEMS} from './treasures.mjs?v=109';
-export const TICKET_GROUPS=Object.freeze([Object.freeze(['chibi']),Object.freeze(['amedee','arahisa','ishikari']),Object.freeze(['bradley'])]);
+import {ITEMS} from './treasures.mjs?v=112';
+export const TICKET_GROUPS=Object.freeze([Object.freeze(['chibi','dog']),Object.freeze(['amedee','arahisa','ishikari']),Object.freeze(['bradley'])]);
 export const TICKET_IDS=TICKET_GROUPS.flat();
 const qty=x=>Number.isFinite(x)?Math.max(0,Math.floor(x)):0;
 export function normalizeTickets(raw){return Object.fromEntries(TICKET_IDS.map(id=>[id,qty(raw?.[id])]));}

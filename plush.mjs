@@ -181,7 +181,7 @@ export function initializePlush(scene){
  });
 }
 export function applyPlush(scene,mode){
- scene.quality=mode==='light'?'light':'high';
+ scene.quality=mode==='high'?'high':'light';
  if(!scene.baby)return;
  initializePlush(scene);
  // In light mode use the exact original material and mesh. Shader maps and

@@ -486,3 +486,5 @@ h1, h2, h3, button, .startBrand, .bookKicker, .nature b,
 #babyHit.chibiRally .babyLeftArm,#babyHit.chibiRally .babyRightArm{animation:none}
 #babyHit.chibiRally.rallyPush .babyRoot{transform-origin:130px 250px;transform:rotate(5deg)}
 #babyHit.chibiRally.rallyPush .babyLeftArm,#babyHit.chibiRally.rallyPush .babyRightArm{display:inline;opacity:1}
+
+.ticketDogIcon{display:grid;place-items:center;font-size:2rem;line-height:1}.ticketHeld:has(.ticketDogIcon){flex-wrap:wrap}.ticketHeld .tradeEmpty{flex:0 0 100%;margin:0;font-size:.75rem}

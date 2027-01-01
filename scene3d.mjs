@@ -1,19 +1,19 @@
-import {careShot} from './care-camera.mjs?v=109';
-import {drowsyExpression} from './need-cue.mjs?v=109';
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=109';
-import {t} from './i18n.mjs?v=109';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=109';
-import {BathMethods} from './bath.mjs?v=109';
+import {careShot} from './care-camera.mjs?v=112';
+import {drowsyExpression} from './need-cue.mjs?v=112';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=112';
+import {t} from './i18n.mjs?v=112';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=112';
+import {BathMethods} from './bath.mjs?v=112';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=109';
-import {needStage} from './state.mjs?v=109';
-import {applyPlush} from './plush.mjs?v=109';
-import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=109';
-import {makeBradleyTemplate} from './bradley.mjs?v=109';
-import {GuestChatMethods} from './guest-chat.mjs?v=109';
-import {GuestMethods} from './guest3d.mjs?v=109';
-import {LivingMethods} from './life3d.mjs?v=109';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=112';
+import {needStage} from './state.mjs?v=112';
+import {applyPlush} from './plush.mjs?v=112';
+import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=112';
+import {makeBradleyTemplate} from './bradley.mjs?v=112';
+import {GuestChatMethods} from './guest-chat.mjs?v=112';
+import {GuestMethods} from './guest3d.mjs?v=112';
+import {LivingMethods} from './life3d.mjs?v=112';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -30,7 +30,7 @@ export const WALK_TIMING=Object.freeze({outward:7200,away:1600,returning:7200,to
 const assets={room:'room',baby:'baby',lamp:'lighthouse',alf:'alf',rapunzel:'rapunzel',chibi:'chibi'};
 const guestColors={'アラヒサ':0x879b86,'イシカリ':0xbd7364,'アメデ':0xe9dfc5,'ブラッドリー':0xb7946a};
 export class CareScene {
- constructor(el,{onPet,onDog,onReady,onError,onFrame,onCareComplete,onToiletStart,onToilet,onCleaned,onChibiBark,onChibiDeparted,onTreasureTalk,quality='high'}={}){
+ constructor(el,{onPet,onDog,onReady,onError,onFrame,onCareComplete,onToiletStart,onToilet,onCleaned,onChibiBark,onChibiDeparted,onTreasureTalk,quality='light'}={}){
  this.quality=quality;this.el=el;this.onPet=onPet;this.onDog=onDog;this.onReady=onReady;this.onError=onError;this.onFrame=onFrame;this.onCareComplete=onCareComplete;this.onToiletStart=onToiletStart;this.onToilet=onToilet;this.onCleaned=onCleaned;this.onChibiBark=onChibiBark;this.onChibiDeparted=onChibiDeparted;this.onTreasureTalk=onTreasureTalk;this.needs={food:0,play:0,rest:0,pet:0,walk:0};this.nextDog='アルフ';
  this.active=false;this.mode='home';this.view='close';this.pose='idle';this.poseStart=0;this.poseDuration=0;this.walkStart=0;this.time=0;this.guestName=null;this.guestColor=null;this.actors={};this.mixers=[];this.last=performance.now();this.pointer=null;this.frame=0;
  this.init().catch(e=>{console.error('3D scene failed',e);this.onError?.(e)});

@@ -1,11 +1,11 @@
-import {normalizeExplainedNotices} from './arrival-notices.mjs?v=109';
-import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=109';
-import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=109';
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=109';
+import {normalizeExplainedNotices} from './arrival-notices.mjs?v=112';
+import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=112';
+import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=112';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=112';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=109';
+import {ITEMS,RARITIES} from './treasures.mjs?v=112';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
@@ -56,11 +56,16 @@ export function recordChibiDeparture(s,id,now=Date.now()){
 export function callChibi(s,now=Date.now()){if(!chibiUnlocked(s)||chibiStatus(s,now).cooldown>0)return false;s.chibiCalledAt=now;s.chibiDepartedAt=0;s.chibiBeat=-1;return true;}
 // Invitations bypass the usual time and request gates, but never overlap a visit.
 export function canRedeemTicket(s,id,now=Date.now()){
- return TICKET_IDS.includes(id)&&Number(s.tickets?.[id])>0&&chibiStatus(s,now).phase==='away'&&guestStatus(s,now).phase==='away';
+ if(!TICKET_IDS.includes(id)||!(Number(s.tickets?.[id])>0))return false;
+ // A dog ticket calls a fresh dog only if no dog is already expected.
+ // Other playmates may join the walk; Bradley already guarantees Rapunzel.
+ if(id==='dog')return needStage(s.needs.walk)===0&&guestStatus(s,now).id!=='bradley';
+ return chibiStatus(s,now).phase==='away'&&guestStatus(s,now).phase==='away';
 }
-export function redeemTicket(s,id,now=Date.now()){
+export function redeemTicket(s,id,now=Date.now(),rng=Math.random){
  if(!canRedeemTicket(s,id,now))return false;
- if(id==='chibi'){s.chibiCalledAt=now;s.chibiDepartedAt=0;s.chibiBeat=-1;}
+ if(id==='dog'){s.nextWalkDog=rollWalkDog(rng);s.needs.walk=Math.max(42,s.needs.walk);s.onboardingFirstWalk=false;}
+ else if(id==='chibi'){s.chibiCalledAt=now;s.chibiDepartedAt=0;s.chibiBeat=-1;}
  else{s.guestVisit={id,at:now,firstWalkDone:false};s.lastGuestRollAt=now;s.guestIntroDone=true;}
  s.tickets[id]--;return true;
 }
