@@ -154,10 +154,10 @@
 @keyframes lookAround{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .walking.roundTrip{animation:roundTrip 16s linear both}
 @keyframes roundTrip{0%{transform:translate(-410px,338px) scaleX(1);opacity:1}45%{transform:translate(910px,338px) scaleX(1);opacity:1}45.1%{transform:translate(910px,338px) scaleX(1);opacity:0}54.9%{transform:translate(1310px,338px) scaleX(-1);opacity:0}55%{transform:translate(1310px,338px) scaleX(-1);opacity:1}100%{transform:translate(-10px,338px) scaleX(-1);opacity:1}}
-.rigBaby[data-pose="rest"] .babyRoot{animation:lieDown 35.148s ease-in-out both}
-@keyframes lieDown{0%,100%{transform:rotate(0deg)}4.5%,97.36%{transform:translate(80px,95px) rotate(-84deg)}}
+.rigBaby[data-pose="rest"] .babyRoot{animation:lieDown 20.148s ease-in-out both}
+@keyframes lieDown{0%,100%{transform:rotate(0deg)}7.85%,95.404%{transform:translate(80px,95px) rotate(-84deg)}}
 
-.babyQuilt{display:none}.rigBaby[data-pose="rest"] .babyQuilt{display:inline;animation:quiltOn 35.148s ease-in-out both}@keyframes quiltOn{0%,3.57%,98.12%,100%{opacity:0}5.63%,97.36%{opacity:1}}
+.babyQuilt{display:none}.rigBaby[data-pose="rest"] .babyQuilt{display:inline;animation:quiltOn 20.148s ease-in-out both}@keyframes quiltOn{0%,6.228%,96.72%,100%{opacity:0}9.821%,95.404%{opacity:1}}
 
 .actions{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:580px){.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.actions button{font-size:.77rem;padding:7px 1px}}
@@ -278,10 +278,10 @@ html[data-lang=en] .bottomActions .small{font-size:.78rem;padding:7px 9px}
 @keyframes chibiInvitationSpark{0%{opacity:0;translate:0 12px;scale:.3}30%{opacity:1;scale:1}100%{opacity:0;translate:0 -18px;scale:1.12}}
 @media(prefers-reduced-motion:reduce){#callChibi.chibiPop,#callChibi.chibiPop::before,#callChibi.chibiPop::after{animation:none}#callChibi.chibiPop::before,#callChibi.chibiPop::after{display:none}}
 
-.rigBaby[data-pose="rest"] .babyEyes{display:inline;transform-box:fill-box;transform-origin:center;animation:napEyesDroop 35.148s linear both}
-.rigBaby[data-pose="rest"] .babyClosedEyes{display:inline;animation:napEyesClosed 35.148s linear both}
-@keyframes napEyesDroop{0%,5.26%{scale:1 1;opacity:1}6.38%{scale:1 .8;opacity:1}6.95%{scale:1 .1;opacity:.1}7.89%{scale:1 .66;opacity:1}8.83%{scale:1 .45;opacity:1}9.58%{scale:1 .09;opacity:.1}10.52%{scale:1 .25;opacity:1}12.02%,97.75%{scale:1 .09;opacity:0}100%{scale:1 1;opacity:1}}
-@keyframes napEyesClosed{0%,6.38%,7.89%,8.83%,10.52%{opacity:0}6.95%,9.58%,12.02%,97.75%{opacity:1}100%{opacity:0}}
+.rigBaby[data-pose="rest"] .babyEyes{display:inline;transform-box:fill-box;transform-origin:center;animation:napEyesDroop 20.148s linear both}
+.rigBaby[data-pose="rest"] .babyClosedEyes{display:inline;animation:napEyesClosed 20.148s linear both}
+@keyframes napEyesDroop{0%,9.176%{scale:1 1;opacity:1}11.13%{scale:1 .8;opacity:1}12.124%{scale:1 .1;opacity:.1}13.764%{scale:1 .66;opacity:1}15.404%{scale:1 .45;opacity:1}16.712%{scale:1 .09;opacity:.1}18.352%{scale:1 .25;opacity:1}20.967%,96.075%{scale:1 .09;opacity:0}100%{scale:1 1;opacity:1}}
+@keyframes napEyesClosed{0%,11.13%,13.764%,15.404%,18.352%{opacity:0}12.124%,16.712%,20.967%,96.075%{opacity:1}100%{opacity:0}}
 
 .bgmToggle{display:flex;align-items:center;gap:8px;padding:11px 0;margin:5px 0;color:inherit;font-size:.9rem;cursor:pointer}.bgmToggle input{accent-color:#a68164;width:1.05rem;height:1.05rem}
 

@@ -1,5 +1,5 @@
-import {NATURES,natureTendencies} from './state.mjs?v=118';
-import {en,t,natureName} from './i18n.mjs?v=118';
+import {NATURES,natureTendencies} from './state.mjs?v=119';
+import {en,t,natureName} from './i18n.mjs?v=119';
 const $=id=>document.getElementById(id);
 const ns='http://www.w3.org/2000/svg';
 const svg=(tag,attrs={},content)=>{const e=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))e.setAttribute(key,String(value));if(content!==undefined)e.textContent=content;return e};

@@ -1,6 +1,6 @@
 // Preserve the existing lie-down and drowsy-blink pacing while stretching
-// the fully asleep section to 30 real seconds.
-export const NAP_TIMING=Object.freeze({old:6600,start:4224,hold:30000,end:34224,total:35148});
+// the fully asleep section to 15 real seconds.
+export const NAP_TIMING=Object.freeze({old:6600,start:4224,hold:15000,end:19224,total:20148});
 export function napProgress(elapsed){
  const {old,start,hold,end,total}=NAP_TIMING;
  if(elapsed<=start)return Math.max(0,elapsed/old);
@@ -9,7 +9,7 @@ export function napProgress(elapsed){
 }
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function makeDreamEvents(rng=Math.random){
- return [4,13,22].map((s,i)=>({at:NAP_TIMING.start+(s+rng()*3)*1000,
+ return [2.5,9].map((s,i)=>({at:NAP_TIMING.start+(s+rng()*2)*1000,
    duration:1100+rng()*750,type:i===1&&rng()<.65?'roll':'murmur',sign:rng()<.5?-1:1}));
 }
 export function dreamMotion(events,elapsed){
