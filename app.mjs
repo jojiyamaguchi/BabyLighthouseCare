@@ -1,19 +1,20 @@
-import {createPlayTracker} from './play-analytics.mjs?v=114';
-import {arrivalCopy,createArrivalTracker,createNoticeQueue,noticeSeen,markNoticeSeen} from './arrival-notices.mjs?v=114';
-import {exchangeTreasure} from './tickets.mjs?v=114';
-import {redeemTicket} from './state.mjs?v=114';
-import {bindTrade,renderTrade,closeTrade} from './trade-ui.mjs?v=114';
-import {FRIENDS,guestStatus,guestHelper,bradleyWalkContext,bradleyFirstWalkAvailable,tryGuestVisit,tryFirstGuestVisit,GUEST_ARRIVAL_MS,GUEST_ROLL_MS} from './visitors.mjs?v=114';
-import {fitRoomHeight} from './screen-fit.mjs?v=114';
-import {musicboxPlayer} from './musicbox.mjs?v=114';
-import {hungerCueSize,clampCueCenter,measureHungerRatio,thoughtCue,walkButtonAvailable} from './need-cue.mjs?v=114';
-import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=114';
-import {CHARACTERS,meetCharacter} from './characters.mjs?v=114';
-import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=114';
-import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,shouldRefuseCare,refuseCare,total,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,tryFirstChibi,recordActivePlaySecond,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=114';
-import {CareScene,WALK_TIMING} from './scene3d.mjs?v=114';
-import {LegacyCareScene} from './legacy-scene.mjs?v=114';
-import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=114';
+import {bindNatureRadar,renderNatureRadar} from './nature-radar.mjs?v=116';
+import {createPlayTracker} from './play-analytics.mjs?v=116';
+import {arrivalCopy,createArrivalTracker,createNoticeQueue,noticeSeen,markNoticeSeen} from './arrival-notices.mjs?v=116';
+import {exchangeTreasure} from './tickets.mjs?v=116';
+import {redeemTicket} from './state.mjs?v=116';
+import {bindTrade,renderTrade,closeTrade} from './trade-ui.mjs?v=116';
+import {FRIENDS,guestStatus,guestHelper,bradleyWalkContext,bradleyFirstWalkAvailable,tryGuestVisit,tryFirstGuestVisit,GUEST_ARRIVAL_MS,GUEST_ROLL_MS} from './visitors.mjs?v=116';
+import {fitRoomHeight} from './screen-fit.mjs?v=116';
+import {musicboxPlayer} from './musicbox.mjs?v=116';
+import {hungerCueSize,clampCueCenter,measureHungerRatio,thoughtCue,walkButtonAvailable} from './need-cue.mjs?v=116';
+import {en,lang,t,natureName,dogName,treasureName,localizeDocument,changeLanguage} from './i18n.mjs?v=116';
+import {CHARACTERS,meetCharacter} from './characters.mjs?v=116';
+import {updateCharacterCount,renderCharacterBook,openCharacterBook,closeCharacterBook,bindCharacterBook} from './character-ui.mjs?v=116';
+import {recordTreasureConversation,treasureToShow,careHeartDue,bathDue,finishBath,BATH_INTERVAL_MS,initial,normalize,advance,care,walk,nextWalkDog,refuseWalk,shouldRefuseCare,refuseCare,total,ITEMS,needStage,toiletReady,finishToilet,cleanToilet,advanceOffline,callChibi,tryFirstChibi,recordActivePlaySecond,chibiStatus,chibiUnlocked,chibiCallGate,recordChibiDeparture,CHIBI_COOLDOWN_MS,CHIBI_INTRO_MS,CHIBI_VISIT_MS} from './state.mjs?v=116';
+import {CareScene,WALK_TIMING} from './scene3d.mjs?v=116';
+import {LegacyCareScene} from './legacy-scene.mjs?v=116';
+import {renderTreasureBook,openTreasureBook,closeTreasureBook,bindTreasureBook} from './treasure-ui.mjs?v=116';
 const $=id=>document.getElementById(id), STORAGE='lighthouse-baby-care-v1';
 const legacy=!$('stage3d');const QUALITY_KEY='lighthouse-baby-quality-v1';let quality='light';try{if(localStorage.getItem(QUALITY_KEY)==='high')quality='high'}catch(_){}const test=null,preview=false;
 localizeDocument();
@@ -140,8 +141,8 @@ document.addEventListener('visibilitychange',()=>{bgm?.setVisible(!document.hidd
 window.addEventListener('pagehide',()=>bgm?.setVisible(false));
 window.addEventListener('pageshow',()=>{if(bgmEnabled&&bgm&&!document.hidden)unlockMusic();});
 
-function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=114').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
-function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=114').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
+function unlockBark(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barkContext??=new AC();barkContext.resume().catch(()=>{});if(!barkLoading)barkLoading=fetch('chibi-bark.wav?v=116').then(x=>x.arrayBuffer()).then(x=>barkContext.decodeAudioData(x)).then(x=>barkBuffer=x).catch(()=>{});}catch(_){}}
+function unlockBabble(){unlockBark();if(barkContext&&!babbleLoading)babbleLoading=Promise.all(['baby-babble.wav','baby-babble-2.wav','baby-babble-3.wav'].map(file=>fetch(file+'?v=116').then(r=>{if(!r.ok)throw Error('Voice loading failed');return r.arrayBuffer();}).then(b=>barkContext.decodeAudioData(b)).then(b=>{babbleBuffers.push(b);}).catch(()=>{}))).then(()=>{if(babbleBuffers.length===0)babbleLoading=null;});}
 function babble(){if(!barkContext||!babbleBuffers.length||barkContext.state!=='running')return;try{const src=barkContext.createBufferSource(),gain=barkContext.createGain();src.buffer=babbleBuffers[Math.floor(Math.random()*babbleBuffers.length)];bgm?.setDucked(true);src.onended=()=>bgm?.setDucked(false);gain.gain.value=.12;src.connect(gain).connect(barkContext.destination);src.start();}catch(_){}}
 function bark(){if(!barkContext||!barkBuffer||barkContext.state!=='running')return;try{const a=barkContext.createBufferSource(),gain=barkContext.createGain();a.buffer=barkBuffer;a.playbackRate.value=.94+Math.random()*.14;gain.gain.value=.20;a.connect(gain).connect(barkContext.destination);a.start();}catch(_){}}
 const chibiButton=$('callChibi');let chibiRevealed=false,chibiIdleSince=null,chibiEverRevealed=!!state.chibiCalledAt;
@@ -183,7 +184,7 @@ function refresh({persist=true}={}){
  updateCharacterCount(state);$('title').textContent=en?natureName(state.nature)+' Lighthouse Baby':(adjective[state.nature]||state.nature+'な')+'灯台の赤ちゃん';$('treasureCount').textContent=total(state)+'/'+ITEMS.length;
  $('showTreasure')?.classList.toggle('hidden',total(state)===0);
  const nextDog=nextWalkDog(state);$('walk').setAttribute('aria-label',t('おさんぽ','Walk'));$('walk').title=t('おさんぽ','Walk');if(ready){scene.setToilet?.({due:toiletReady(state),dirty:state.toilet.dirty});scene.setBathDue?.(bathDue(state));scene.setNeeds(state.needs,nextDog,bradleyFirstWalkAvailable(state));}if($('clean'))$('clean').disabled=!ready||walking||careBusy||!state.toilet.dirty;
- refreshGuest();refreshChibi();renderTreasureBook(state);renderTrade();updateCues(true);updateArrivalNotices();if(persist)save();
+ refreshGuest();refreshChibi();renderTreasureBook(state);renderTrade();renderNatureRadar(state);updateCues(true);updateArrivalNotices();if(persist)save();
 }
 const duration={feed:3200,play:2800,rest:4300,pet:1800,lamp:1550};
 function rejectCompetingCare(kind){
@@ -265,6 +266,7 @@ $('walk').addEventListener('click',()=>{if(!walkEnabled())return;
 });
 $('language')?.addEventListener('change',e=>{if(walking||careBusy){e.target.value=lang;return}if(!preview)save();changeLanguage(e.target.value)});
 bindTreasureBook(()=>state);
+bindNatureRadar(()=>state);
 $('treasures').addEventListener('close',updateArrivalNotices);
 const ticketBusy=()=>!ready||document.hidden||walking||careBusy||!!scene?.dogEntering||!!scene?.guestLeaving||!!scene?.chibiLeaving||!!(activeCare&&performance.now()<careUntil);
 bindTrade({

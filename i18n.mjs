@@ -68,7 +68,7 @@ export const STATIC_EN={
  '灯台の赤ちゃんのお世話':'Lighthouse Baby Care','遊ぶ':'Play','灯台の赤ちゃんと灯台さん':'Lighthouse Baby and Mr. Lighthouse',
  '灯台さんと魔法の本':'Mr. Lighthouse and the Magic Book',
  '灯台の赤ちゃん':'Lighthouse Baby',
- '遊び方':'How to play','あそびかた':'How to play','1日目':'Day 1','今の性格':'Personality','すなおな灯台の赤ちゃん':'Sweet-natured Lighthouse Baby',
+ '遊び方':'How to play','あそびかた':'How to play','1日目':'Day 1','今の性格':'Personality','性格を見る':'Personality chart','すなおな灯台の赤ちゃん':'Sweet-natured Lighthouse Baby',
  '海辺の町の小さなお部屋':'A little room in a seaside town',
  '3Dのお部屋。赤ちゃんをなでたり、犬に触れたりできます。':'A 3D room. Pet the baby or the dogs.',
  'お部屋の準備をしています…':'Getting the room ready…','カメラの距離を切り替える':'Change camera distance','お部屋全体':'Whole room','赤ちゃんの近く':'Close up',

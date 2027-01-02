@@ -1,11 +1,11 @@
-import {normalizeExplainedNotices} from './arrival-notices.mjs?v=114';
-import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=114';
-import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=114';
-import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=114';
+import {normalizeExplainedNotices} from './arrival-notices.mjs?v=116';
+import {normalizeTickets,TICKET_IDS} from './tickets.mjs?v=116';
+import {guestStatus,guestHelper,bradleyVisiting,bradleyWalkContext,normalizeGuest,GUEST_CARE_WEIGHT,BRADLEY_WALK_GROWTH,GUEST_ARRIVAL_MS,GUEST_VISIT_MS} from './visitors.mjs?v=116';
+import {initialCharacters,normalizeCharacters,meetCharacter} from './characters.mjs?v=116';
 export const GUESTS=['アラヒサ','イシカリ','アメデ','ブラッドリー'];
 export const NATURES=['すなお','まじめ','せっかち','くいしんぼう','わんぱく','おっとり','あまえんぼう','おでかけずき','おはなしずき','きれいずき','ようき','やさしい'];
 const OLD_NATURES={'がんばりや':'まじめ','さみしがり':'あまえんぼう','おだやか':'おっとり','のんき':'おっとり','きまぐれ':'すなお','ひかえめ':'おっとり','しんちょう':'おでかけずき','ゆうかん':'おでかけずき','うっかりや':'すなお','なまいき':'ようき','てれや':'あまえんぼう','おとなしい':'おっとり','むじゃき':'わんぱく'};
-import {ITEMS,RARITIES} from './treasures.mjs?v=114';
+import {ITEMS,RARITIES} from './treasures.mjs?v=116';
 export {ITEMS,RARITIES};
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const NEED_KEYS=['food','play','rest','pet','walk','book'];
@@ -73,7 +73,7 @@ const CHIBI_REQUESTS=['play','food','book','rest','walk','pet','play','book','fo
 export function chibiRequests(s,now=Date.now(),paused=[]){const status=chibiStatus(s,now);if(status.phase!=='visiting')return;let beat=Math.min(CHIBI_REQUESTS.length-1,Math.floor((status.elapsed-CHIBI_INTRO_MS)/20000));if(beat>(s.chibiBeat??-1)){const k=CHIBI_REQUESTS[beat];if(!paused.includes(k))s.needs[k]=Math.max(42,s.needs[k]);s.chibiBeat=beat;}}
 export function freshNeeds(){return{food:17,play:9,rest:3,pet:12,walk:15,book:6};}
 export function initial(now=Date.now()){return{version:1,startedAt:now,lastTickAt:now,missedRequests:{},missedHistory:[],offlineWait:{},min:480,onboardingFirstWalk:true,activePlaySeconds:0,guestIntroDone:false,history:[],timingHistory:[],natureCandidate:null,natureCandidateCount:0,natureLast:{},treasureStreak:{},needs:freshNeeds(),nature:'すなお',bag:{},tickets:normalizeTickets(),walks:0,nextWalkDog:'アルフ',careSlots:{},guest:null,guestUntil:0,nextGuest:530,guestIndex:0,lastGuestRollAt:now,guestVisit:null,lastBathAt:now,metCharacters:initialCharacters(),characterNotice:false,explainedNotices:[],careCount:0,chibiCalledAt:0,chibiDepartedAt:0,chibiBeat:-1,lastTreasure:null,mood:'normal',toilet:{due:[],dirty:0}};}
-export function normalize(raw){let s={...initial(),...raw};s.activePlaySeconds=Number.isFinite(raw?.activePlaySeconds)?clamp(Math.floor(raw.activePlaySeconds),0,86400000):0;s.tickets=normalizeTickets(raw?.tickets);s.nextWalkDog=raw?.nextWalkDog==='ラプンツェル'?'ラプンツェル':'アルフ';s.needs={...freshNeeds(),...s.needs};for(let k of NEED_KEYS)s.needs[k]=clamp(Number.isFinite(s.needs[k])?s.needs[k]:freshNeeds()[k],0,100);s.nature=NATURES.includes(s.nature)?s.nature:(OLD_NATURES[s.nature]||'すなお');s.timingHistory=Array.isArray(s.timingHistory)?s.timingHistory.filter(e=>!e.refused&&THEMES[e.kind]).slice(-20):[];s.natureLast={...raw?.natureLast};s.treasureStreak={...raw?.treasureStreak};s.guest=null;Object.assign(s,normalizeGuest(raw));s.careCount=careProgress(raw);s.onboardingFirstWalk=raw?.onboardingFirstWalk===true&&!s.walks&&s.careCount<3;s.metCharacters=normalizeCharacters(raw);s.characterNotice=raw?.characterNotice===true;s.explainedNotices=normalizeExplainedNotices(raw?.explainedNotices);s.chibiCalledAt=Number.isFinite(raw?.chibiCalledAt)?Math.max(0,raw.chibiCalledAt):0;s.chibiDepartedAt=s.chibiCalledAt&&Number.isFinite(raw?.chibiDepartedAt)&&raw.chibiDepartedAt>=s.chibiCalledAt+CHIBI_INTRO_MS+CHIBI_VISIT_MS?raw.chibiDepartedAt:0;s.chibiBeat=Number.isInteger(raw?.chibiBeat)?raw.chibiBeat:-1;s.lastTickAt=Number.isFinite(raw?.lastTickAt)?raw.lastTickAt:Date.now();s.missedRequests={...raw?.missedRequests};s.offlineWait={...raw?.offlineWait};s.missedHistory=Array.isArray(raw?.missedHistory)?raw.missedHistory.slice(-32):[];s.toilet={due:Array.isArray(raw?.toilet?.due)?raw.toilet.due.filter(Number.isFinite).sort((a,b)=>a-b).slice(0,24):[],dirty:clamp(Math.floor(Number(raw?.toilet?.dirty)||0),0,24)};if(!Number.isFinite(s.startedAt)||s.startedAt<=0)s.startedAt=Date.now();s.lastBathAt=Number.isFinite(raw?.lastBathAt)&&raw.lastBathAt>0?raw.lastBathAt:s.startedAt;return s}
+export function normalize(raw){let s={...initial(),...raw};s.activePlaySeconds=Number.isFinite(raw?.activePlaySeconds)?clamp(Math.floor(raw.activePlaySeconds),0,86400000):0;s.tickets=normalizeTickets(raw?.tickets);s.nextWalkDog=raw?.nextWalkDog==='ラプンツェル'?'ラプンツェル':'アルフ';s.needs={...freshNeeds(),...s.needs};for(let k of NEED_KEYS)s.needs[k]=clamp(Number.isFinite(s.needs[k])?s.needs[k]:freshNeeds()[k],0,100);s.nature=NATURES.includes(s.nature)?s.nature:(OLD_NATURES[s.nature]||'すなお');s.timingHistory=Array.isArray(s.timingHistory)?s.timingHistory.filter(e=>!e.refused&&THEMES[e.kind]).slice(-20):[];s.nature=natureFor(s.timingHistory,s.nature);s.natureCandidate=null;s.natureCandidateCount=0;s.natureLast={...raw?.natureLast};s.treasureStreak={...raw?.treasureStreak};s.guest=null;Object.assign(s,normalizeGuest(raw));s.careCount=careProgress(raw);s.onboardingFirstWalk=raw?.onboardingFirstWalk===true&&!s.walks&&s.careCount<3;s.metCharacters=normalizeCharacters(raw);s.characterNotice=raw?.characterNotice===true;s.explainedNotices=normalizeExplainedNotices(raw?.explainedNotices);s.chibiCalledAt=Number.isFinite(raw?.chibiCalledAt)?Math.max(0,raw.chibiCalledAt):0;s.chibiDepartedAt=s.chibiCalledAt&&Number.isFinite(raw?.chibiDepartedAt)&&raw.chibiDepartedAt>=s.chibiCalledAt+CHIBI_INTRO_MS+CHIBI_VISIT_MS?raw.chibiDepartedAt:0;s.chibiBeat=Number.isInteger(raw?.chibiBeat)?raw.chibiBeat:-1;s.lastTickAt=Number.isFinite(raw?.lastTickAt)?raw.lastTickAt:Date.now();s.missedRequests={...raw?.missedRequests};s.offlineWait={...raw?.offlineWait};s.missedHistory=Array.isArray(raw?.missedHistory)?raw.missedHistory.slice(-32):[];s.toilet={due:Array.isArray(raw?.toilet?.due)?raw.toilet.due.filter(Number.isFinite).sort((a,b)=>a-b).slice(0,24):[],dirty:clamp(Math.floor(Number(raw?.toilet?.dirty)||0),0,24)};if(!Number.isFinite(s.startedAt)||s.startedAt<=0)s.startedAt=Date.now();s.lastBathAt=Number.isFinite(raw?.lastBathAt)&&raw.lastBathAt>0?raw.lastBathAt:s.startedAt;return s}
 // Display the device's actual local clock; legacy min remains the active-play counter.
 export function time(s,now=Date.now()){const d=new Date(now);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 const localCalendarDay=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
@@ -91,38 +91,58 @@ export function careHeartDue(s,kind,now=Date.now()){
 }
 // Personality is a rolling record of up to twenty meaningful interactions.
 const THEMES={food:'くいしんぼう',play:'わんぱく',rest:'おっとり',pet:'あまえんぼう',walk:'おでかけずき',book:'おはなしずき',showTreasure:'おはなしずき',clean:'きれいずき',bath:'きれいずき',lampPet:'やさしい'};
-export function natureFor(history,previous='すなお'){
- const h=history.filter(e=>!e.refused&&THEMES[e.kind]).slice(-20);if(h.length<6)return previous;
+function natureEvidence(history){
+ const h=(history||[]).filter(e=>!e.refused&&THEMES[e.kind]).slice(-20);
  const scores={},counts={};let sum=0,themeSum=0,early=0,optimal=0,timed=0,visitor=0;
  const timedKinds=new Set(),visitorKinds=new Set(),kinds=new Set();
  for(let i=0;i<h.length;i++){const e=h[i],w=1+i/Math.max(1,h.length-1)*.6,n=THEMES[e.kind];sum+=w;const themed=w*(e.guestHelper?GUEST_CARE_WEIGHT:1);themeSum+=themed;scores[n]=(scores[n]||0)+themed;counts[n]=(counts[n]||0)+(e.guestHelper?2:1);kinds.add(n);
   if(NEED_KEYS.includes(e.kind)){timed+=w;timedKinds.add(e.kind);if(e.timing==='early'||e.timing==='slight')early+=w;if(e.timing==='optimal')optimal+=w;}
   if(e.chibi&&e.kind!=='lampPet'&&e.kind!=='clean'){visitor+=w;visitorKinds.add(e.kind);}
  }
- const best=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0],share=n=>(scores[n]||0)/themeSum;
- if(visitor/sum>=.48&&visitorKinds.size>=3)return 'ようき';
- if(counts['やさしい']>=3&&share('やさしい')>=.30)return 'やさしい';
- if(counts['きれいずき']>=3&&share('きれいずき')>=.29)return 'きれいずき';
- // Chosen activities take precedence over timing. Walks are limited by
- // the dog's availability, so successful outings earn 2.5x theme weight.
- if(counts[best]>=3&&share(best)>=.36)return best;
+ return {h,scores,counts,sum,themeSum,early,optimal,timed,visitor,timedKinds,visitorKinds,kinds};
+}
+// Both the chart and the actual personality use this one set of tendencies.
+export function natureTendencies(state){
+ const {h,scores,counts,sum,themeSum,early,optimal,timed,visitor,timedKinds,visitorKinds,kinds}=natureEvidence(state?.timingHistory);
+ const out=Object.fromEntries(NATURES.map(n=>[n,0]));
+ if(!h.length)return out;
+ const ratio=(a,b)=>b>0?a/b:0, clamp01=x=>Math.max(0,Math.min(1,x));
+ const share=n=>ratio(scores[n]||0,themeSum);
+ for(const n of new Set(Object.values(THEMES))){
+  const threshold=n==='やさしい'?.30:n==='きれいずき'?.29:.36;
+  out[n]=Math.min((counts[n]||0)/3,share(n)/threshold);
+ }
+ // Walks have limited opportunities; keep their established 2.5x weight.
  const outing=scores['おでかけずき']||0;
- if(counts['おでかけずき']>=2&&outing*2.5/(themeSum+outing*1.5)>=.36)return 'おでかけずき';
- if(timedKinds.size>=3&&timed/sum>=.65&&early/timed>=.70)return 'せっかち';
- if(timedKinds.size>=3&&timed/sum>=.65&&optimal/timed>=.70)return 'まじめ';
- if(kinds.size>=4)return 'すなお';
- return previous;
+ out['おでかけずき']=Math.max(out['おでかけずき'],Math.min((counts['おでかけずき']||0)/1.9,ratio(outing*2.5,themeSum+outing*1.5)/.36));
+ // Timing is one kind of evidence, not a veto against repeated preferred care.
+ const timing=Math.min(1,timedKinds.size/3,ratio(timed,sum)/.65);
+ out['せっかち']=Math.min(timing,ratio(early,timed)/.70);
+ out['まじめ']=Math.min(timing,ratio(optimal,timed)/.70);
+ out['ようき']=Math.min(visitorKinds.size/3,ratio(visitor,sum)/.48);
+ // Sweet-natured means varied, balanced care, rather than a catch-all fallback.
+ const bestShare=Math.max(...Object.values(scores).map(x=>ratio(x,themeSum)));
+ const uniformity=clamp01(1-1.5*Math.max(0,bestShare-1/Math.max(1,kinds.size)));
+ const timingMix=clamp01(1-1.4*Math.max(0,Math.max(ratio(early,timed),ratio(optimal,timed),ratio(visitor,sum))-.5));
+ out['すなお']=Math.max(clamp01(1-h.length/6),Math.min(1,kinds.size/6)*uniformity*timingMix);
+ // A shared scale, not independent clipping: a strong specialization can
+ // extend beyond its former threshold without tying every saturated axis.
+ const scale=Math.max(1,...Object.values(out));
+ return Object.fromEntries(NATURES.map(n=>[n,clamp01(out[n]/scale)]));
+}
+export function natureFor(history,previous='すなお'){
+ const values=natureTendencies({timingHistory:history});
+ const max=Math.max(...Object.values(values));
+ if(NATURES.includes(previous)&&values[previous]===max)return previous;
+ return NATURES.find(n=>values[n]===max)||'すなお';
 }
 function recordNature(s,e,now=Date.now()){
  if(!THEMES[e.kind]||e.refused)return false;
  // Any accepted care can shape personality, even before a request appears.
  e.chibi=chibiStatus(s,now).phase==='visiting';s.lastAcceptedActivity=e.kind;
  s.timingHistory=(s.timingHistory||[]).filter(x=>!x.refused).concat(e).slice(-20);
- const candidate=natureFor(s.timingHistory,s.nature);
- if(candidate===s.nature){s.natureCandidate=null;s.natureCandidateCount=0;return true;}
- if(s.natureCandidate===candidate)s.natureCandidateCount=(s.natureCandidateCount||0)+1;
- else{s.natureCandidate=candidate;s.natureCandidateCount=1;}
- if(s.natureCandidateCount>=2){s.nature=candidate;s.natureCandidate=null;s.natureCandidateCount=0;}
+ s.nature=natureFor(s.timingHistory,s.nature);
+ s.natureCandidate=null;s.natureCandidateCount=0;
  return true;
 }
 export function recordTreasureConversation(s,now=Date.now()){
