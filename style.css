@@ -488,3 +488,12 @@ h1, h2, h3, button, .startBrand, .bookKicker, .nature b,
 #babyHit.chibiRally.rallyPush .babyLeftArm,#babyHit.chibiRally.rallyPush .babyRightArm{display:inline;opacity:1}
 
 .ticketDogIcon{display:grid;place-items:center;font-size:2rem;line-height:1}.ticketHeld:has(.ticketDogIcon){flex-wrap:wrap}.ticketHeld .tradeEmpty{flex:0 0 100%;margin:0;font-size:.75rem}
+
+/* Only the first post-update walk reward guides the player to the duck button. */
+.actions #showTreasure.treasureGuideTarget{position:relative;z-index:2;outline:3px solid #daa54c;outline-offset:2px;box-shadow:0 3px 0 #d5bd8e,0 0 10px #e4b75d80}
+.actions #showTreasure.treasureGuideTarget::after{content:"👇";position:absolute;left:80%;top:-1.75rem;transform:translateX(-50%);font-size:1.75rem;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #76532b55);animation:treasureGuidePoint .8s ease-in-out infinite alternate}
+@keyframes treasureGuidePoint{from{transform:translate(-50%,-4px)}to{transform:translate(-50%,3px)}}
+@media(prefers-reduced-motion:reduce){.actions #showTreasure.treasureGuideTarget::after{animation:none}}
+.arrivalNotice span.hidden{display:none}
+
+.arrivalNotice.treasureGuideNotice{top:auto;bottom:10px}

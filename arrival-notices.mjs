@@ -2,6 +2,7 @@
 // to any character. The tracker observes each visit; the saved history
 // decides whether the introductory explanation has already been displayed.
 const COPY={
+ 'treasure-guide':[['「たからもの」ボタンをおして、たからものを見せてもらいましょう',''],['Tap the “Treasure” button to let the baby show you a treasure.','']],
  'care-nature':[['お世話で性格が変わるよ！','性格によって、おさんぽで見つけるたからものも変わるよ。'],['Care shapes the baby’s personality!','Different personalities find different treasures on walks.']],
  alf:[['アルフが来たよ！','おさんぽにいけるよ！'],['Alf is here!','You can go for a walk!']],
  rapunzel:[['ラプンツェルが来たよ！','おさんぽにいけるよ！'],['Rapunzel is here!','You can go for a walk!']],
