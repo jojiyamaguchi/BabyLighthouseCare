@@ -5,7 +5,7 @@ const BOX=V(-6.27,.33,-2.83),SHELF=V(-5.08,.065,-2.83),DISPLAY=V(-.10,.065,1.30)
 const smooth=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING,proudNod} from './treasure-gestures.mjs?v=116';
+import {makeTreasureGestures,GESTURE_MS,SHOW_TIMING,proudNod} from './treasure-gestures.mjs?v=118';
 export {SHOW_TIMING};
 export const ShowTreasureMethods={
  initTreasureBox(){
@@ -27,7 +27,7 @@ export const ShowTreasureMethods={
   this.initTreasureBox();this.detachWaitingBaby();
   let model=null;
   if(item){const id=item[0].replace(/^t_/,'');
-   try{if(!this.treasureModels.has(id)){const loader=new GLTFLoader();const result=await Promise.race([loader.loadAsync('./treasure-models/'+id+'.glb?v=116'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Treasure model timeout')),9000))]);this.treasureModels.set(id,result.scene);}model=this.treasureModels.get(id).clone(true);}catch(e){console.warn('Treasure model could not open',e);return false;}
+   try{if(!this.treasureModels.has(id)){const loader=new GLTFLoader();const result=await Promise.race([loader.loadAsync('./treasure-models/'+id+'.glb?v=118'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Treasure model timeout')),9000))]);this.treasureModels.set(id,result.scene);}model=this.treasureModels.get(id).clone(true);}catch(e){console.warn('Treasure model could not open',e);return false;}
   }
   if(!this.active||this.mode!=='home'||this.service||this.bath||this.toiletDoing)return false;
   this.beginTreasureShow(item,model);return true;

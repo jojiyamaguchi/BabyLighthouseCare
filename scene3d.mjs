@@ -1,19 +1,20 @@
-import {careShot} from './care-camera.mjs?v=116';
-import {drowsyExpression} from './need-cue.mjs?v=116';
-import {napProgress,dreamMotion} from './nap-timing.mjs?v=116';
-import {t} from './i18n.mjs?v=116';
-import {ShowTreasureMethods} from './show-treasure.mjs?v=116';
-import {BathMethods} from './bath.mjs?v=116';
+import {manualShot,freshRoomView,changeRoomView,bindRoomGesture} from './room-camera.mjs?v=118';
+import {careShot} from './care-camera.mjs?v=118';
+import {drowsyExpression} from './need-cue.mjs?v=118';
+import {napProgress,dreamMotion} from './nap-timing.mjs?v=118';
+import {t} from './i18n.mjs?v=118';
+import {ShowTreasureMethods} from './show-treasure.mjs?v=118';
+import {BathMethods} from './bath.mjs?v=118';
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
-import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=116';
-import {needStage} from './state.mjs?v=116';
-import {applyPlush} from './plush.mjs?v=116';
-import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=116';
-import {makeBradleyTemplate} from './bradley.mjs?v=116';
-import {GuestChatMethods} from './guest-chat.mjs?v=116';
-import {GuestMethods} from './guest3d.mjs?v=116';
-import {LivingMethods} from './life3d.mjs?v=116';
+import {GUEST_ARRIVAL_MS} from './visitors.mjs?v=118';
+import {needStage} from './state.mjs?v=118';
+import {applyPlush} from './plush.mjs?v=118';
+import {ChibiMethods,chibiPlayFrame} from './chibi.mjs?v=118';
+import {makeBradleyTemplate} from './bradley.mjs?v=118';
+import {GuestChatMethods} from './guest-chat.mjs?v=118';
+import {GuestMethods} from './guest3d.mjs?v=118';
+import {LivingMethods} from './life3d.mjs?v=118';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -332,12 +333,13 @@ export class CareScene {
   this.dogEntering=!!selected?.entry;return {stage:this.dogEntering?Math.min(stage,2):stage,dog:selected};
  }
  setTextureQuality(mode){applyPlush(this,mode);}
- setView(view){this.view=view;this.resize();}
+ setView(view){if(!['close','wide','baby','room'].includes(view))return;this.roomGesture?.clear();if(view==='room'&&this.view!=='room')this.roomView=freshRoomView();this.view=view;this.pointer=null;}
+ changeRoom(from,to,factor){if(!this.manualRoomActive)return;const r=this.renderer.domElement.getBoundingClientRect();if(r.width>0&&r.height>0)this.roomView=changeRoomView(this.roomView||freshRoomView(),this.camera.aspect||1,r,from,to,factor);}
  resize(){
  if(!this.renderer)return;const w=Math.max(1,this.el.clientWidth),h=Math.max(1,this.el.clientHeight);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.updateCamera(true);
  }
  updateCamera(immediate=false){
- const aspect=this.camera.aspect||1;let pos,target,span,minHeight;const care=careShot(this);
+ const aspect=this.camera.aspect||1;let pos,target,span,minHeight;const care=careShot(this);const manual=!this.service&&!this.bath&&!this.treasureShow&&!this.toiletDoing?manualShot(this):null;let roomActive=false;
  if(this.mode==='walk'){pos=V(4,7.7,15);target=V(0,1.65,.35);span=12.6;}
  else if(this.treasureCamera){({pos,target,span}=this.treasureCamera);}
  else if(this.chibiCamera&&this.chibiVisitId&&!this.chibiPresent){({pos,target,span}=this.chibiCamera);}
@@ -345,8 +347,10 @@ export class CareScene {
  else if(this.bathCamera){({pos,target,span}=this.bathCamera);}
  else if(this.chibiCamera){({pos,target,span}=this.chibiCamera);}
  else if(this.dogEntryCamera){({pos,target,span}=this.dogEntryCamera);}
+ else if(manual){({pos,target,span,minHeight}=manual);roomActive=this.view==='room';}
  else if(this.view==='wide'){pos=V(11,15.5,17);target=V(0,2.65,-.10);span=20.0;}
  else{pos=V(6,9.42,14);target=V(0,2.62,.35);span=12.35;}
+ if(this.manualRoomActive&&!roomActive)this.roomGesture?.clear();this.manualRoomActive=roomActive;
  const height=Math.max(span/aspect,minHeight??(this.mode==='walk'?6.7:this.view==='wide'?14.8:(this.treasureCamera||this.bathCamera||this.chibiCamera?7.0:10.8))),width=height*aspect;
  // portrait: keep actors large, but wide mode still shows the room.
  const v=immediate?1:.13;this.camera.position.lerp(pos,v);if(!this.target)this.target=target.clone();this.target.lerp(target,v);this.camera.lookAt(this.target);
@@ -502,10 +506,11 @@ export class CareScene {
  bind(){
  const el=this.renderer.domElement;
  const trigger=(name,e)=>{if(name==='baby'||name==='lamp')this.onPet?.(name,e);else if(name==='alf'||name==='rapunzel'||name==='chibi'){if(name==='chibi'){this.onChibiBark?.();this.chibiBarkUntil=performance.now()+650;}else this.dogReact(name);this.onDog?.(name,e)}};
- el.addEventListener('pointerdown',e=>{if(this.mode!=='home')return;let name=this.projectTarget(e.clientX,e.clientY);if(!name)return;this.pointer={name,x:e.clientX,y:e.clientY,travel:0,reacted:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!this.pointer)return;let p=this.pointer;p.travel+=Math.hypot(e.clientX-p.x,e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(p.travel>8&&!p.reacted){p.reacted=true;trigger(p.name,e)}});
- el.addEventListener('pointerup',e=>{if(this.pointer&&!this.pointer.reacted)trigger(this.pointer.name,e);this.pointer=null;});
- el.addEventListener('pointercancel',()=>this.pointer=null);
+ this.roomGesture=bindRoomGesture(el,{active:()=>this.manualRoomActive&&this.view==='room'&&this.mode==='home',change:(a,b,f)=>this.changeRoom(a,b,f),tap:e=>{const name=this.projectTarget(e.clientX,e.clientY);if(name)trigger(name,e);}});
+ el.addEventListener('pointerdown',e=>{if(this.roomGesture.down(e))return;if(this.mode!=='home')return;let name=this.projectTarget(e.clientX,e.clientY);if(!name)return;this.pointer={name,x:e.clientX,y:e.clientY,travel:0,reacted:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointermove',e=>{if(this.roomGesture.move(e))return;if(!this.pointer)return;let p=this.pointer;p.travel+=Math.hypot(e.clientX-p.x,e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(p.travel>8&&!p.reacted){p.reacted=true;trigger(p.name,e)}});
+ el.addEventListener('pointerup',e=>{if(this.roomGesture.up(e))return;if(this.pointer&&!this.pointer.reacted)trigger(this.pointer.name,e);this.pointer=null;});
+ el.addEventListener('pointercancel',e=>{this.roomGesture.up(e,true);this.pointer=null;});
  document.addEventListener('visibilitychange',()=>{this.last=performance.now();this.frame=this.last});
  }
 }
